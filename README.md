@@ -2,13 +2,38 @@
 
 O LibrasIA é uma iniciativa educacional sem fins lucrativos, desenvolvida por Luan Fernandes e Wellington Sales.
 
-O protótipo web reúne prática guiada de Libras, consulta ao alfabeto com leitura de letras pela câmera, demonstração de frases do catálogo e soletração de nomes. O roadmap registra a implementação e o aceite de cada fluxo. [Roadmap](ROADMAP_LIBRASIA.md)
+O protótipo web reúne prática guiada de Libras, consulta ao alfabeto com leitura de letras pela câmera, demonstração de frases do catálogo e soletração de nomes.
 
-A versão 1.0 local conclui M1 e M2 com prática guiada de Amarelo, avatar 3D e webcam no Chromium. A coleta e a revisão com participantes ficam para depois da 1.0. [Abrir Praticar](http://127.0.0.1:4177/#praticar) · [Executar a versão 1.0](docs/previa-estavel.md#demonstração-atual-no-pc)
+## Como começar
 
-A demonstração local 1.1 reúne a lição de três sinais, o alfabeto, o tradutor, a Área livre com voz e a ficha de validação. [Abrir a prévia](http://127.0.0.1:4203/) · [Evidências da demonstração](docs/roteiro-validacao.md#aceite-técnico-de-m7)
+A prévia deste PC roda no Chromium na porta 4205. [Abrir LibrasIA](http://127.0.0.1:4205/) · [Reabrir o pacote local](docs/previa-estavel.md#prévia-da-sequência-atual)
 
-A prévia de trabalho reúne a consulta ao alfabeto e a leitura ao vivo na Área livre. [Abrir Área livre](http://127.0.0.1:4205/#area-livre)
+### Executar neste Linux
+
+Use Node.js 22.12 ou superior, ou Node.js 20 a partir da versão 20.19, com npm. Para o avatar 3D, abra o app no Chromium com WebGL 2.
+
+Rode o script a partir da raiz do repositório.
+
+```bash
+./scripts/executar-local.sh
+```
+
+O script prepara as dependências e os arquivos de visão e usa os pesos já disponíveis neste Linux. Abra a URL indicada no terminal, por padrão `http://127.0.0.1:4173/`. Use Ctrl+C no terminal para encerrar.
+
+O avatar e as atividades de observação funcionam sem câmera. Para reproduzir a demonstração completa com reconhecimento de sinais e letras, use o comando abaixo com os pesos verificados em `data/models`. Os pesos ficam fora do Git. O guia explica como reutilizá-los de um pacote local ou reproduzi-los. [Pesos e pacote da demonstração](docs/previa-estavel.md#recompilar-com-os-modelos-verificados)
+
+```bash
+LIBRASIA_DEMONSTRACAO=1 ./scripts/executar-local.sh
+```
+
+### Primeira sessão
+
+1. Em **Antes de começar**, informe como quer ser chamado. Ajuste os pontos das mãos, o personagem e o tema, se quiser. A câmera é opcional nessa tela. Clique em **Começar a praticar**. Você pode rever essas opções em **Configurações**.
+2. Em **Praticar**, comece por **Observar** para ver o avatar e fazer a atividade sem câmera. Para experimentar o reconhecimento, abra **Praticar com ajuda** e clique em **Ativar câmera**.
+3. Em **Área livre**, escolha uma das 27 letras no avatar e ative a câmera para ver a leitura ao vivo. Use **Adicionar letra** para montar o texto e **Ouvir** para ler a transcrição com uma voz local em português brasileiro. [Abrir Área livre](http://127.0.0.1:4205/#area-livre)
+4. Em **Tradutor**, experimente “Bom dia, meu nome é Ana” ou marque **Soletrar como nome** e digite um nome. Clique em **Gerar demonstração**.
+
+## Roadmap e documentação
 
 ![Painel de status dos marcos do LibrasIA. A versão em texto está no roadmap.](assets/status.svg)
 
@@ -22,29 +47,9 @@ A prévia de trabalho reúne a consulta ao alfabeto e a leitura ao vivo na Área
 
 [Checklist da inscrição no prêmio](ROADMAP_LIBRASIA.md#checklist-da-inscrição) · [Preparação do memorial e dos anexos](docs/inscricao.md)
 
-## Executar neste Linux
+[Pacotes e demonstrações anteriores](docs/previa-estavel.md) · [Verificação dos pontos das mãos](docs/teste-pontos-ao-vivo.md) · [Pesquisa em sinalização contínua](docs/sinalizacao-continua.md)
 
-Para testar a câmera e os pontos das mãos antes, durante e depois de uma tentativa, abra a [prévia local dos pontos ao vivo](docs/previa-estavel.md#pontos-das-mãos-ao-vivo).
-
-Para ver a letra detectada ao lado da câmera em tempo real, abra a [prévia local do alfabeto](docs/dados-alfabeto.md#praticar-e-ler-letras-ao-vivo).
-
-Use Node.js 22 LTS (ou Node.js 20.19+) e npm. No navegador desktop, recomenda-se Chromium com WebGL 2, câmera e voz local pt-BR.
-
-```bash
-./scripts/executar-local.sh
-```
-
-Abra **http://127.0.0.1:4173/**. O comando instala as dependências quando necessário, verifica o extrator de visão e compila com os pesos locais disponíveis. Use Ctrl+C no terminal para encerrar. Cada execução tem sua própria cópia dos arquivos compilados. Para comparar com o modelo expandido em uma segunda janela, execute `LIBRASIA_PORTA=4175 LIBRASIA_MODELO=data/models/isolated-expanded ./scripts/executar-local.sh`.
-
-No Chromium, selecione **Praticar** para usar a atividade e a webcam, **Alfabeto** ou **Tradutor** para abrir o avatar, e **Área livre** para editar e ouvir o texto. Autorize a câmera ao usar **Ativar câmera**. O endereço de loopback permite o uso local da webcam.
-
-A compilação da demonstração inclui o modelo combinado para **Praticar** e os pesos do alfabeto para **Área livre**. Para testar a leitura ao vivo, ative a câmera na Área livre e mostre uma letra de cada vez. [Compilar neste Linux](docs/previa-estavel.md#recompilar-com-os-modelos-verificados) · [Resultados da demonstração anterior](docs/roteiro-validacao.md#verificação-técnica-de-27-de-novembro-de-2026)
-
-O pacote da demonstração inclui a compilação e os modelos. Ele pode ser verificado e executado localmente com Python 3. Para montar uma nova cópia com os pesos locais, use `LIBRASIA_DEMONSTRACAO=1 ./scripts/executar-local.sh --pacote data/releases/librasia-demonstracao-recompilada`. [Comandos e arquivos de modelo](docs/previa-estavel.md#recompilar-com-os-modelos-verificados)
-
-O modo de sinalização contínua tem ativação opcional com modelos locais e permanece em avaliação. [Executar o fluxo experimental](docs/sinalizacao-continua.md#fluxo-contínuo-experimental-na-câmera)
-
-### Desenvolvimento
+## Desenvolvimento
 
 ```bash
 npm ci
@@ -54,13 +59,13 @@ npm run dev
 
 Abra a URL de localhost indicada pelo Vite. Conceda acesso à webcam apenas ao ativar a câmera dentro da prática ou da área livre. O navegador exige localhost ou HTTPS para capturar vídeo.
 
-Para usar reconhecimento, instale um classificador depois de reproduzir o [treinamento e a avaliação](docs/avaliacao.md):
+Para habilitar o reconhecimento de sinais em **Praticar** no Vite, instale o classificador combinado já preparado. [Treinamento e avaliação](docs/avaliacao.md#modelo-combinado-na-partição-reservada)
 
 ```bash
-npm run setup:model -- data/models/isolated-v1
+npm run setup:model -- data/models/isolated-combined
 ```
 
-Os pontos da câmera são processados na própria página. Os sinais e as dicas da lição estão em revisão linguística. Na área livre, o modo experimental de sequência delimita os sinais quando a pessoa abaixa as mãos entre eles.
+Os pontos da câmera são processados no dispositivo. Os sinais e as dicas da lição estão em revisão linguística. Para a leitura de letras com os pesos verificados, use a execução local da demonstração. [Modelo do alfabeto](docs/dados-alfabeto.md)
 
 Na demonstração, o modelo combinado reconhece Cinco, Espelho, Amarelo e Aluno. Na partição reservada do MINDS-Libras, acertou 32 de 33 clipes dos sinais suportados e aceitou um de 18 negativos. Em 19 recortes externos, a verificação da posição da mão em Aluno reduziu os falsos aceites de seis para cinco. A transição de Sete para Oito ainda foi aceita como Cinco. A avaliação na webcam com participantes independentes e a revisão das dicas continuam pendentes. [Avaliação do modelo combinado](docs/avaliacao.md#modelo-combinado-na-partição-reservada) · [Recortes externos e verificação de Aluno](docs/negativos.md#verificação-de-aluno-pela-posição-da-mão)
 
@@ -86,9 +91,7 @@ npm run preview
 
 O build gera `dist/`. Use `npm run preview` para verificar essa versão em localhost. O comando de painel requer Python 3.
 
-Com Chromium instalado e a prévia em execução, rode `LIBRASIA_TEST_URL=http://127.0.0.1:4173 npm run test:e2e`. O roteiro de validação descreve as opções para câmera física, voz local e vídeos de teste.
-
-O ensaio integrado percorre alfabeto, frase, nome, prática, transcrição com voz e Saiba mais na mesma sessão. [Preparação dos vídeos e comando do ensaio](docs/roteiro-validacao.md#roteiro-integrado-em-uma-sessão-do-chromium)
+O roteiro de validação registra a versão de cada ensaio no Chromium e descreve como preparar câmera, voz local e vídeos de teste. [Preparação dos vídeos e comando do ensaio](docs/roteiro-validacao.md#roteiro-integrado-em-uma-sessão-do-chromium)
 
 Os procedimentos e os resultados da revisão técnica estão no roteiro de validação. O pacote local da demonstração inclui a ficha para sessões com participantes. [Roteiro e resultados](docs/roteiro-validacao.md) · [Abrir ficha local](http://127.0.0.1:4177/validacao/) · [Instruções da ficha](docs/validacao-ao-vivo.md)
 

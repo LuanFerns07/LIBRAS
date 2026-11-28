@@ -68,10 +68,10 @@ python3 data/releases/librasia-1.1.0/iniciar.py --porta 4203
 
 ## Prévia da sequência atual
 
-Na porta 4205, a prévia inclui as 27 letras do avatar e a leitura ao vivo na mesma tela da Área livre. Os testes históricos de transcrição de sinais devem usar o pacote da demonstração anterior ou a prévia de sinalização contínua. [Abrir Área livre](http://127.0.0.1:4205/#area-livre) · [Pacote anterior](#prévia-de-trabalho)
+Na porta 4205, a prévia do commit `fcd543c` abre com a interface atualizada. A primeira sessão apresenta a tela **Antes de começar**, com nome, câmera, pontos das mãos, personagem e tema. A Área livre reúne as 27 letras do avatar e a leitura ao vivo. [Primeira sessão](../README.md#primeira-sessão) · [Abrir Área livre](http://127.0.0.1:4205/#area-livre)
 
 ~~~bash
-python3 data/releases/librasia-retomada-pontos/iniciar.py --porta 4205
+python3 data/releases/librasia-fcd543c/iniciar.py --porta 4205
 ~~~
 
 ## Prévia v0.1.0-preview.1
