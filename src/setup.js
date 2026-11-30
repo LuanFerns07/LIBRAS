@@ -53,9 +53,9 @@ export function mountSetup(root, { setTheme, getTheme, loadPlayer }) {
         <p>Escolha quem demonstra os sinais. A prévia mostra o avatar 3D.</p>
         <div class="character-preview" data-character-preview role="img" aria-label="Prévia do personagem"></div>
         <div class="setup-character-options" role="radiogroup" aria-label="Escolha um personagem">
-          <label class="character-option"><input type="radio" name="character" value="personagem1"><span><strong>Personagem 1</strong><small>Cabelo cacheado</small></span></label>
-          <label class="character-option"><input type="radio" name="character" value="personagem2"><span><strong>Personagem 2</strong><small>Cabelo curto</small></span></label>
-          <label class="character-option"><input type="radio" name="character" value="personagem3"><span><strong>Personagem 3</strong><small>Careca</small></span></label>
+          <label class="character-option"><input type="radio" name="character" value="personagem1"><span><strong>Personagem 1</strong></span></label>
+          <label class="character-option"><input type="radio" name="character" value="personagem2"><span><strong>Personagem 2</strong></span></label>
+          <label class="character-option"><input type="radio" name="character" value="personagem3"><span><strong>Personagem 3</strong></span></label>
         </div>
       </section>
       <section class="setup-row">
