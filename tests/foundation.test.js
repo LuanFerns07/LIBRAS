@@ -11,7 +11,7 @@ test('a navegação tem endereços distintos e reúne o alfabeto na Área livre'
 })
 
 test('as referências têm título, autoria e endereços HTTPS distintos', () => {
-  assert.equal(references.length, 7)
+  assert.equal(references.length, 11)
   const urls = references.map(([title, author, url]) => {
     assert.ok(title.length && author.length)
     assert.equal(new URL(url).protocol, 'https:')

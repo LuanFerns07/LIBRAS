@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "setup:model": "node scripts/setup-classifier.mjs",
     "setup:vision": "node scripts/setup-vision.mjs",
+    "setup:deployment-models": "node scripts/setup-deployment-models.mjs",
     "test": "node --test tests/*.test.js",
     "test:e2e": "node --test tests/e2e/*.test.mjs",
     "check:status": "python3 scripts/update_status.py --check"

@@ -4,7 +4,7 @@ import { initialOf } from './profile.js'
 export const credits = 'O LibrasIA é uma iniciativa educacional sem fins lucrativos, desenvolvida por Luan Fernandes e Wellington Sales.'
 
 export const pages = [
-  { id: 'praticar', label: 'Praticar', icon: 'practice' },
+  { id: 'praticar', label: 'Aulas', icon: 'practice' },
   { id: 'tradutor', label: 'Tradutor', icon: 'translate' },
   { id: 'area-livre', label: 'Área livre', icon: 'free' },
   { id: 'saiba-mais', label: 'Saiba mais', icon: 'info' },
@@ -79,12 +79,11 @@ export function mountShell(root) {
         <a class="brand" href="#praticar" aria-label="LibrasIA · início">
           ${brandLogo}
         </a>
-        <p class="sidebar-label" id="menu-label">Menu</p>
-        <nav aria-labelledby="menu-label">
+        <nav class="app-nav" aria-label="Navegação principal">
           ${pages.map(({ id, label, icon: name }) =>
             `<a class="nav-link" href="#${id}" data-page="${id}">${icon(name)}<span>${label}</span></a>`).join('')}
         </nav>
-        <button class="nav-link settings-link" type="button" data-open-setup>${icon('settings')}<span>Configurações</span></button>
+        <button class="nav-link settings-link" type="button" data-open-setup aria-label="Configurações">${icon('settings')}<span>Configurações</span></button>
         <button class="user-card" type="button" data-open-profile data-user hidden aria-label="Abrir meu perfil">
           <span class="user-initial" aria-hidden="true" data-user-initial></span>
           <span class="user-text"><span class="user-name" data-user-name></span><span class="user-hint">Meu perfil</span></span>
@@ -127,6 +126,7 @@ export function mountShell(root) {
 
 export function navigate(root, main, views) {
   let current
+  let currentRoute
   let dispose
 
   function open() {
@@ -136,17 +136,21 @@ export function navigate(root, main, views) {
       main.focus()
       return
     }
-    const page = pages.find(entry => entry.id === id) ?? pages[0]
-    if (current === page.id) return
+    const [parent, ...segments] = id.split('/')
+    const page = pages.find(entry => entry.id === parent) ?? pages[0]
+    const section = parent === 'praticar' ? segments.join('/') : ''
+    const route = section ? `${page.id}/${section}` : page.id
+    if (currentRoute === route) return
     const initial = current === undefined
     dispose?.()
     current = page.id
+    currentRoute = route
     for (const link of root.querySelectorAll('[data-page]')) {
       if (link.dataset.page === current) link.setAttribute('aria-current', 'page')
       else link.removeAttribute('aria-current')
     }
     document.title = `${page.label} · LibrasIA`
-    dispose = views[current](main)
+    dispose = views[current](main, section)
     if (!initial) {
       window.scrollTo(0, 0)
       main.focus({ preventScroll: true })

@@ -10,7 +10,7 @@ test('o catálogo cobre A–Z, a cedilha e os sinais da lição e apresentação
   for (const letter of 'abcdefghijklmnopqrstuvwxyzç') {
     assert.ok(clips[`letter-${letter}`], letter);
   }
-  for (const name of ['cinco', 'espelho', 'amarelo', 'meu', 'nome', 'aluno', 'aluno-fortaleza-historico', 'bom', 'dia']) {
+  for (const name of ['cinco', 'espelho', 'amarelo', 'meu', 'nome', 'aluno', 'aluno-fortaleza-historico', 'bom', 'dia', 'por-favor', 'repetir', 'obrigado']) {
     assert.ok(clips[`signal-${name}`], name);
   }
   assert.equal(clips['letter-ç'], clips['letter-cedilha']);

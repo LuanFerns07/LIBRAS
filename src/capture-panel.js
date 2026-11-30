@@ -5,7 +5,7 @@ import { trackHands } from './recognition/hand-tracking.js'
 import { createLiveLetterReader } from './recognition/alphabet.js'
 import { captureSequence } from './recognition/sequence.js'
 
-export function captureMarkup({ letterRanking = false } = {}) {
+export function captureMarkup({ letterRanking = false, lettersOnly = false } = {}) {
   const validation = new URLSearchParams(location.search).get('validacao') === '1'
   return `
     <section class="panel media-card" aria-label="Sua câmera">
@@ -46,7 +46,7 @@ export function captureMarkup({ letterRanking = false } = {}) {
       </div>
       <div class="toolbar panel-toolbar">
         <button class="button" type="button" data-camera-toggle><span class="button-icon">${icon('power')}</span><span data-label>Ativar câmera</span></button>
-        <button class="button primary" type="button" data-attempt disabled><span class="button-icon" data-attempt-icon>${icon('record')}</span><span data-label>Iniciar tentativa</span></button>
+        ${lettersOnly ? '' : `<button class="button primary" type="button" data-attempt disabled><span class="button-icon" data-attempt-icon>${icon('record')}</span><span data-label>Iniciar tentativa</span></button>`}
         <label class="check-label"><input type="checkbox" data-hand-points checked> Mostrar pontos das mãos</label>
         <button class="button focus-toggle" type="button" data-focus-mode aria-pressed="false"><span class="button-icon">${icon('expand')}</span><span data-label>Modo foco</span></button>
       </div>
@@ -54,7 +54,7 @@ export function captureMarkup({ letterRanking = false } = {}) {
       <div class="capture-feedback">
         <p class="inline-status" data-hand-status role="status" hidden></p>
         <p class="inline-status" data-capture-status data-state="idle" role="status">Mostre a mão e a parte superior do corpo.</p>
-        <ul class="attempt-parts" data-attempt-parts aria-label="Leitura por parte do sinal" hidden></ul>
+        ${lettersOnly ? '' : '<ul class="attempt-parts" data-attempt-parts aria-label="Leitura por parte do sinal" hidden></ul>'}
       </div>
       ${validation ? `
         <p class="capture-privacy" data-validation-camera hidden></p>
@@ -152,6 +152,7 @@ export function mountCapture(main, { openEngine, interpret, onResult, onReady, o
 
   const partStates = { ok: 'certo', adjust: 'ajustar', unmeasured: 'não medido' }
   function showParts(parts) {
+    if (!partsList) return
     partsList.hidden = !parts.length
     partsList.innerHTML = parts.map(({ label, state, note }) =>
       `<li data-state="${state}"><span class="part-mark" aria-hidden="true"></span><strong>${label}</strong><span class="visually-hidden"> (${partStates[state]})</span> <span>${note}</span></li>`).join('')
@@ -221,10 +222,12 @@ export function mountCapture(main, { openEngine, interpret, onResult, onReady, o
     toggle.querySelector('[data-label]').textContent = ready || cameraState === 'starting' ? 'Desativar câmera' : 'Ativar câmera'
     toggle.disabled = !enabled
     letterPanel.hidden = !letterMode()
-    button.hidden = !letterPanel.hidden
-    button.disabled = !enabled || !ready || phase === 'loading' || phase === 'inferring'
-    button.querySelector('[data-label]').textContent = phase === 'recording' ? 'Concluir tentativa' : 'Iniciar tentativa'
-    button.querySelector('[data-attempt-icon]').innerHTML = icon(phase === 'recording' ? 'stop' : 'record')
+    if (button) {
+      button.hidden = !letterPanel.hidden
+      button.disabled = !enabled || !ready || phase === 'loading' || phase === 'inferring'
+      button.querySelector('[data-label]').textContent = phase === 'recording' ? 'Concluir tentativa' : 'Iniciar tentativa'
+      button.querySelector('[data-attempt-icon]').innerHTML = icon(phase === 'recording' ? 'stop' : 'record')
+    }
     rec.hidden = phase !== 'recording'
     stage.classList.toggle('recording', phase === 'recording')
     renderCaption()
@@ -360,6 +363,7 @@ export function mountCapture(main, { openEngine, interpret, onResult, onReady, o
     try {
       if (needed && !preview) preview = trackHands(video, {
         readLetters: letterMode,
+        showOverlay: () => points.checked,
         onFrame(frame) {
           overlay.paint(frame)
           void reading?.reader?.read(frame)
@@ -505,12 +509,15 @@ export function mountCapture(main, { openEngine, interpret, onResult, onReady, o
   }
   const onPageHide = () => stop('Câmera desativada. Ative-a para continuar.')
   renderButtons()
-  button.addEventListener('click', attempt)
+  button?.addEventListener('click', attempt)
   document.addEventListener('visibilitychange', onVisibility)
   window.addEventListener('pagehide', onPageHide)
 
   return {
     celebrate,
+    stop() {
+      if (cameraState !== 'idle') stop('Câmera desativada. Ative-a para continuar.')
+    },
     refreshCaption: renderCaption,
     // Barra no topo do vídeo, um segmento por item da lição, como nos stories.
     setStories(items) {

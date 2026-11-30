@@ -1,17 +1,29 @@
 import { captureMarkup, mountCapture } from '../capture-panel.js'
 import { mountSpeech } from '../speech.js'
 import { alphabetMarkup, mountAlphabet } from './alphabet.js'
+import { mountCompactPanels, panelPicker } from './compact-panels.js'
 
-export function mountFree(main, { createPlayer, openEngine, draft }) {
+export function mountFree(main, { loadPlayer, openEngine, draft }) {
   main.innerHTML = `
     <div class="page-heading">
       <h1>Área livre</h1>
       <p>Consulte o alfabeto no avatar e sinalize uma letra por vez para a câmera.</p>
     </div>
+    ${panelPicker('Área livre', [['camera', 'Câmera', 'free-camera'], ['alfabeto', 'Alfabeto', 'free-alphabet'], ['texto', 'Transcrição', 'free-text']])}
     <div class="media-layout free-layout">
-      ${captureMarkup({ letterRanking: true })}
+      <div class="free-camera-panel" id="free-camera" data-compact-panel="camera">
+        ${captureMarkup({ letterRanking: true, lettersOnly: true })}
+        <div class="panel content-panel free-quick-text">
+          <p data-free-preview aria-live="polite">Transcrição vazia</p>
+          <div class="toolbar">
+            <button class="button primary" type="button" data-quick-letter disabled>Adicionar letra</button>
+            <button class="button" type="button" data-add-space>Inserir espaço</button>
+            <button class="button" type="button" data-edit-transcription>Editar texto</button>
+          </div>
+        </div>
+      </div>
       ${alphabetMarkup()}
-      <section class="panel content-panel free-transcription">
+      <section class="panel content-panel free-transcription" id="free-text" data-compact-panel="texto">
         <h2>Transcrição</h2>
         <label for="transcription" class="field-label">Texto editável</label>
         <textarea id="transcription" rows="4" placeholder="Adicione as letras detectadas ou digite aqui."></textarea>
@@ -29,14 +41,22 @@ export function mountFree(main, { createPlayer, openEngine, draft }) {
   transcription.value = draft.text
   const voiceStatus = main.querySelector('[data-voice-status]')
   const addLetter = main.querySelector('[data-add-letter]')
+  const quickLetter = main.querySelector('[data-quick-letter]')
+  const preview = main.querySelector('[data-free-preview]')
   const voice = mountSpeech(voiceStatus)
-  const disposeAlphabet = mountAlphabet(main.querySelector('[data-alphabet-reference]'), createPlayer)
+  const alphabet = mountAlphabet(main.querySelector('[data-alphabet-reference]'), loadPlayer)
   let currentLetter = null
+
+  function renderPreview() {
+    const end = transcription.value.slice(-100).trim()
+    preview.textContent = end ? `${transcription.value.length > 100 ? '…' : ''}${end}` : 'Transcrição vazia'
+  }
 
   function setTranscription(text) {
     if (transcription.value === text) return
     transcription.value = text
     voice.textChanged()
+    renderPreview()
   }
 
   const capture = mountCapture(main, {
@@ -45,28 +65,45 @@ export function mountFree(main, { createPlayer, openEngine, draft }) {
     onLetter(label) {
       currentLetter = label
       addLetter.disabled = !label
+      quickLetter.disabled = !label
     },
   })
-  transcription.addEventListener('input', voice.textChanged)
+  const tabs = mountCompactPanels(main, key => {
+    if (!tabs.compact) return
+    if (key !== 'camera') capture.stop()
+    if (key !== 'alfabeto') alphabet.pause()
+    if (key !== 'texto') voice.stop()
+  })
+  main.querySelector('[data-edit-transcription]').addEventListener('click', () => tabs.select('texto', { focus: true }))
+  renderPreview()
+  transcription.addEventListener('input', () => {
+    voice.textChanged()
+    renderPreview()
+  })
   main.querySelector('[data-speak]').addEventListener('click', () => voice.speak(transcription.value))
-  addLetter.addEventListener('click', () => {
+  function appendLetter() {
     if (currentLetter) setTranscription(transcription.value + currentLetter)
-  })
-  main.querySelector('[data-add-space]').addEventListener('click', () => {
-    if (transcription.value && !/\s$/u.test(transcription.value)) setTranscription(transcription.value + ' ')
-  })
+  }
+  for (const button of [addLetter, quickLetter]) button.addEventListener('click', appendLetter)
+  for (const button of main.querySelectorAll('[data-add-space]')) {
+    button.addEventListener('click', () => {
+      if (transcription.value && !/\s$/u.test(transcription.value)) setTranscription(transcription.value + ' ')
+    })
+  }
   main.querySelector('[data-clear]').addEventListener('click', () => {
     voice.stop()
     transcription.value = ''
+    renderPreview()
     voiceStatus.hidden = false
     voiceStatus.dataset.state = 'idle'
     voiceStatus.textContent = 'Texto limpo.'
     transcription.focus()
   })
   return () => {
+    tabs.dispose()
     draft.text = transcription.value
     voice.stop()
     capture.dispose()
-    disposeAlphabet()
+    alphabet.dispose()
   }
 }

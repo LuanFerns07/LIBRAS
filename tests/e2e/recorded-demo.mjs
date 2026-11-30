@@ -40,7 +40,7 @@ export async function completeRecordedDemo(browser, { open, click, origin, repor
     return result.message
   }
 
-  await open('praticar', 'Pratique Libras')
+  await open('praticar/exercicios', 'Cinco')
   await evaluate(`const picker = document.querySelector('[data-signal]');
     picker.value = 'signal-amarelo'; picker.dispatchEvent(new Event('change'))`)
   await click('[data-quiz] input[value="2"]')
@@ -64,7 +64,7 @@ export async function completeRecordedDemo(browser, { open, click, origin, repor
   await click('[data-alphabet-reference] .letter-button:last-child')
   assert.equal(await evaluate('document.querySelector("[data-player-step]").textContent'), 'Ç')
   assert.equal(await evaluate('window.freeTrack.readyState'), 'live')
-  await open('praticar', 'Pratique Libras')
+  await open('praticar/exercicios', 'Cinco')
   assert.equal(await evaluate('window.freeTrack.readyState'), 'ended')
   await open('area-livre', 'Área livre')
   assert.equal(await evaluate('document.querySelector("video").srcObject'), null)

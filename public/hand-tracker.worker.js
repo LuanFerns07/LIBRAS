@@ -10,12 +10,12 @@ async function start() {
   const { FilesetResolver, HandLandmarker } = await import('./runtime/vision_bundle.mjs')
   const runtime = new URL('./runtime/', self.location.href)
   const files = await FilesetResolver.forVisionTasks(new URL('mediapipe', runtime).href)
-  const openTask = numHands => HandLandmarker.createFromOptions(files, {
+  const openTask = (numHands, runningMode = 'VIDEO') => HandLandmarker.createFromOptions(files, {
     baseOptions: {
       delegate: 'CPU',
       modelAssetPath: new URL('hand_landmarker.task', runtime).href,
     },
-    runningMode: 'VIDEO',
+    runningMode,
     numHands,
   })
   const task = await openTask(2)
@@ -23,6 +23,60 @@ async function start() {
   const context = canvas?.getContext('2d', { alpha: false })
   let alternateTask
   let alternateRequested = false
+  let closeupTask
+  let closeupRequested = false
+  let nextCloseup = 0
+
+  function detectCloseup(frame, timestamp) {
+    if (!context || timestamp < nextCloseup) return
+    if (!closeupRequested) {
+      closeupRequested = true
+      openTask(2, 'IMAGE').then(loaded => { closeupTask = loaded }, () => {})
+    }
+    if (!closeupTask) return
+    try {
+      // Simula afastar a câmera, acrescentando espaço ao redor da imagem.
+      const width = frame.displayWidth ?? frame.width
+      const height = frame.displayHeight ?? frame.height
+      const scale = .625
+      const margin = (1 - scale) / 2
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width
+        canvas.height = height
+      }
+      context.resetTransform()
+      context.fillStyle = '#181818'
+      context.fillRect(0, 0, width, height)
+      context.drawImage(frame, width * margin, height * margin, width * scale, height * scale)
+      const result = closeupTask.detect(canvas)
+      if (!result.landmarks.some(points => points.length === 21)) {
+        nextCloseup = timestamp + 125
+        return
+      }
+      const { landmarks, handedness } = result
+      return collectHands(landmarks, handedness, points => points.map(({ x, y, z }) => ({
+        x: (x - margin) / scale, y: (y - margin) / scale, z: z / scale,
+      })))
+    } catch {
+      closeupTask?.close()
+      closeupTask = undefined
+    }
+  }
+
+  function collectHands(landmarks, handedness, mapPoints, worldLandmarks) {
+    const hands = { leftHand: [], rightHand: [] }
+    for (const [index, points] of landmarks.entries()) {
+      if (points.length !== 21) continue
+      const preferred = handedness[index]?.[0]?.categoryName === 'Right' ? 'rightHand' : 'leftHand'
+      const other = preferred === 'leftHand' ? 'rightHand' : 'leftHand'
+      const key = hands[preferred].length ? other : preferred
+      hands[key] = mapPoints ? mapPoints(points) : points
+      if (worldLandmarks?.[index]?.length === 21) {
+        hands[key === 'leftHand' ? 'leftWorld' : 'rightWorld'] = worldLandmarks[index]
+      }
+    }
+    return hands
+  }
 
   function confirmN(frame, timestamp, result) {
     if (!context) return
@@ -53,23 +107,15 @@ async function start() {
     }
   }
 
-  self.onmessage = ({ data: { frame, timestamp, readLetters } }) => {
+  self.onmessage = ({ data: { frame, timestamp, readLetters, showOverlay } }) => {
     try {
       const result = task.detectForVideo(frame, timestamp)
-      const hands = { leftHand: [], rightHand: [] }
-      for (const [index, points] of result.landmarks.entries()) {
-        if (points.length !== 21) continue
-        const side = result.handedness[index]?.[0]?.categoryName
-        const preferred = side === 'Right' ? 'rightHand' : 'leftHand'
-        const other = preferred === 'leftHand' ? 'rightHand' : 'leftHand'
-        const key = hands[preferred].length ? other : preferred
-        hands[key] = points
-        if (readLetters && result.worldLandmarks[index]?.length === 21) {
-          hands[key === 'leftHand' ? 'leftWorld' : 'rightWorld'] = result.worldLandmarks[index]
-        }
-      }
+      const hands = collectHands(result.landmarks, result.handedness, undefined, readLetters ? result.worldLandmarks : undefined)
+      // A segunda leitura serve à sobreposição, que pode mostrar mãos fora da pose usada pelo leitor.
+      const closeupHands = showOverlay && !hands.leftHand.length && !hands.rightHand.length
+        ? detectCloseup(frame, timestamp) : undefined
       const alternateHand = readLetters ? confirmN(frame, timestamp, result) : undefined
-      self.postMessage({ type: 'frame', hands, alternateHand })
+      self.postMessage({ type: 'frame', hands, alternateHand, closeupHands })
     } catch {
       self.postMessage({ type: 'error' })
     } finally {

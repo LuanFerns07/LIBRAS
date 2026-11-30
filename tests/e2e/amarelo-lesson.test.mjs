@@ -11,7 +11,7 @@ test('a lição de Amarelo permite corrigir, tentar de memória e retomar a prá
   skip: !appUrl || !videoFile,
   timeout: 65000,
 }, async context => {
-  const url = new URL('/#praticar', appUrl)
+  const url = new URL('/#praticar/exercicios', appUrl)
   assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname), 'Use a prévia local para testar a câmera.')
   await access(videoFile)
 
@@ -55,6 +55,7 @@ test('a lição de Amarelo permite corrigir, tentar de memória e retomar a prá
       picker.dispatchEvent(new Event('change'))
     })()`)
     assert.equal(await evaluate('document.querySelector("[data-camera-toggle]").disabled'), true)
+    await waitUntil('!!document.querySelector("[data-avatar] canvas")')
     assert.equal(await evaluate('!!document.querySelector("[data-avatar] canvas").getContext("webgl2")'), true)
     await click('[data-quiz] input[value="2"]')
     await click('.practice-activity [type="submit"]')

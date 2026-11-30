@@ -1,5 +1,6 @@
 import { lesson, manualAlphabet } from '../catalog.js'
 import { captureMarkup, mountCapture } from '../capture-panel.js'
+import { mountCompactPanels, panelPicker } from './compact-panels.js'
 import { mountPlayerControls, playerMarkup } from '../player-controls.js'
 import { readActivity, recordAttempt, summarizeActivity } from '../activity.js'
 import { readPreferences } from '../preferences.js'
@@ -44,7 +45,7 @@ export function letterPracticeFeedback(result, target, supportedLetters) {
   return { state: 'inconclusive', message: `${reading}Tente a letra ${target.label} novamente.` }
 }
 
-export function mountPractice(main, { createPlayer, openEngine }) {
+export function mountPractice(main, { loadPlayer, openEngine }) {
   let storage
   try { storage = localStorage } catch {}
   const progress = { signal: readProgress(storage), letter: readProgress(storage, 'letter') }
@@ -55,8 +56,16 @@ export function mountPractice(main, { createPlayer, openEngine }) {
   let comparing = false
 
   main.innerHTML = `
+    <div class="practice-mobile-heading">
+      <p class="lesson-back"><a href="#praticar">← Voltar às aulas</a></p>
+      ${panelPicker('Exercícios com câmera', [
+        ['avatar', 'Avatar', 'exercise-avatar'], ['camera', 'Câmera', 'exercise-camera'],
+        ['atividade', 'Atividade', 'exercise-activity'], ['progresso', 'Progresso', 'exercise-progress'],
+      ])}
+    </div>
     <div class="practice-grid">
       <div class="practice-lesson">
+        <p class="lesson-back"><a href="#praticar">← Voltar à trilha Primeiro encontro</a></p>
         <div class="lesson-meta">
           <label class="lesson-select"><span class="visually-hidden">Conteúdo</span>
             <select data-practice-mode>
@@ -78,7 +87,7 @@ export function mountPractice(main, { createPlayer, openEngine }) {
           ${stages.map(([label], index) =>
             `<li><button class="stage-button" type="button" data-stage="${index}"><span>${index + 1}</span>${label}</button></li>`).join('')}
         </ol>
-        <div class="lesson-instructions">
+        <div class="lesson-instructions" id="exercise-activity" data-compact-panel="atividade">
           <h2 data-stage-title></h2>
           <p data-step-intro></p>
           <p class="muted" id="practice-contrast" role="status" hidden></p>
@@ -100,12 +109,14 @@ export function mountPractice(main, { createPlayer, openEngine }) {
         </div>
         <p class="lesson-notice" data-practice-notice></p>
       </div>
-      <div class="practice-stage">
+      <div class="practice-stage" id="exercise-camera" data-compact-panel="camera">
         ${captureMarkup()}
       </div>
       <div class="practice-side">
-        ${playerMarkup()}
-        <section class="panel stats-panel" aria-labelledby="stats-heading">
+        ${playerMarkup('Avatar 3D', {
+          extra: '<div class="toolbar panel-toolbar compact-action"><button class="button primary" type="button" data-exercise-activity>Ir à atividade</button></div>',
+        })}
+        <section class="panel stats-panel" aria-labelledby="stats-heading" id="exercise-progress" data-compact-panel="progresso">
           <h2 id="stats-heading">Seu progresso</h2>
           <div class="lesson-progress">
             <span class="progress-badge" data-progress></span>
@@ -134,8 +145,10 @@ export function mountPractice(main, { createPlayer, openEngine }) {
       </div>
     </div>`
 
-  const player = mountPlayerControls(main, createPlayer)
+  const player = mountPlayerControls(main, loadPlayer)
   const avatar = main.querySelector('[data-avatar]').closest('.media-card')
+  avatar.id = 'exercise-avatar'
+  avatar.dataset.compactPanel = 'avatar'
   const activity = main.querySelector('.practice-activity')
   const letterActivity = main.querySelector('[data-letter-observation]')
   const observeLetter = main.querySelector('[data-observe-letter]')
@@ -324,6 +337,21 @@ export function mountPractice(main, { createPlayer, openEngine }) {
     player.setSequence(sequence, autoplay)
   }
 
+  const panels = mountCompactPanels(main, key => {
+    if (panels.compact && key !== 'camera') camera.stop()
+    updateLoop()
+    if (panels.compact && key !== 'avatar') player.pause()
+  })
+  const avatarTab = main.querySelector('[data-compact-tab="avatar"]')
+  const cameraTab = main.querySelector('[data-compact-tab="camera"]')
+  const goActivity = main.querySelector('[data-exercise-activity]')
+  goActivity.addEventListener('click', () => panels.select('atividade', { focus: true }))
+
+  function updateLoop() {
+    const speed = { iniciante: '.4', basico: '.65', fluente: '1' }[readPreferences(storage).level] ?? '.65'
+    player.setLoop(step === 1 && (!panels.compact || panels.active === 'avatar'), step === 1 ? speed : '1')
+  }
+
   function render() {
     const entry = current()
     const letters = entry.kind === 'letter'
@@ -351,14 +379,15 @@ export function mountPractice(main, { createPlayer, openEngine }) {
     practiceNext.hidden = true
     comparing = false
     renderDemonstration()
-    // Na prática com ajuda, o avatar repete o sinal devagar ao lado da câmera.
-    // O nível do perfil define a velocidade do loop: mais lento para quem está começando.
-    const loopSpeed = { iniciante: '.4', basico: '.65', fluente: '1' }[readPreferences(storage).level] ?? '.65'
-    player.setLoop(step === 1, step === 1 ? loopSpeed : '1')
     avatar.hidden = step === 2
+    avatarTab.disabled = step === 2
+    cameraTab.disabled = step === 0
+    goActivity.hidden = step !== 0
     camera.reset()
     camera.setEnabled(step !== 0)
     camera.refreshCaption()
+    panels.select(step === 0 ? 'avatar' : 'camera')
+    updateLoop()
     tabs.forEach((button, index) => {
       if (step === index) button.setAttribute('aria-current', 'step')
       else button.removeAttribute('aria-current')
@@ -374,7 +403,8 @@ export function mountPractice(main, { createPlayer, openEngine }) {
   }))
   practiceNext.addEventListener('click', () => {
     tabs[1].click()
-    tabs[1].focus()
+    if (panels.compact) panels.select('camera', { focus: true })
+    else tabs[1].focus()
   })
   compare.addEventListener('click', () => {
     comparing = !comparing
@@ -424,6 +454,7 @@ export function mountPractice(main, { createPlayer, openEngine }) {
   render()
   renderStats()
   return () => {
+    panels.dispose()
     camera.dispose()
     player.dispose()
   }

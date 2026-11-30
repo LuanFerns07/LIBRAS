@@ -135,7 +135,7 @@ test('a prévia faz a extração e a decisão no navegador sem transmitir quadro
       if (requestId === probeRequestId) probeError = errorText
     })
     await page('Network.enable')
-    await navigate(base.href + (target ? '#praticar' : voiceMode ? '#saiba-mais' : '#area-livre'))
+    await navigate(base.href + (target ? '#praticar/exercicios' : voiceMode ? '#saiba-mais' : '#area-livre'))
     if (voiceMode) {
       await evaluate('(' + useVoiceFixture + ')(' + JSON.stringify(voiceMode) + ')')
       await waitUntil('!!document.querySelector("#transcription")')
@@ -172,6 +172,7 @@ test('a prévia faz a extração e a decisão no navegador sem transmitir quadro
       } else {
         await evaluate('document.querySelector(\'[data-stage="1"]\').click()', true)
       }
+      await waitUntil('!!document.querySelector("[data-avatar] canvas")')
       assert.equal(await evaluate('!!document.querySelector("[data-avatar] canvas").getContext("webgl2")'), true)
     }
     if (continuous) await evaluate('document.querySelector("[data-continuous-mode]").click()', true)

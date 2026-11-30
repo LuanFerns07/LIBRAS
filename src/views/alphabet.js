@@ -1,5 +1,6 @@
 import { manualAlphabet as characters } from '../catalog.js'
 import { mountPlayerControls, playerMarkup } from '../player-controls.js'
+import { compactLayout } from './compact-panels.js'
 
 const comparisons = [
   ['A', 'S', 'Em A, o polegar fica ao lado dos dedos fechados. Em S, ele cruza à frente dos dedos.'],
@@ -9,7 +10,7 @@ const comparisons = [
 ]
 
 export function alphabetMarkup() {
-  return `<div class="free-alphabet" data-alphabet-reference>
+  return `<div class="free-alphabet" id="free-alphabet" data-compact-panel="alfabeto" data-alphabet-reference>
     ${playerMarkup('Alfabeto manual', {
       picker: `<div class="alphabet-picker">
         <p class="muted">Escolha uma letra. Com o teclado, use as setas para percorrer a grade.</p>
@@ -30,8 +31,12 @@ export function alphabetMarkup() {
   </div>`
 }
 
-export function mountAlphabet(reference, createPlayer) {
-  const player = mountPlayerControls(reference, createPlayer)
+export function mountAlphabet(reference, loadPlayer) {
+  const player = mountPlayerControls(reference, loadPlayer)
+  const stage = reference.querySelector('[data-avatar]')
+  const compact = matchMedia(compactLayout)
+  const picker = reference.closest('main').querySelector('.compact-picker')
+  const nav = document.querySelector('.app-nav')
   const grid = reference.querySelector('.letter-grid')
   const buttons = Array.from(grid.querySelectorAll('button'))
   const comparisonStatus = reference.querySelector('[data-comparison-status]')
@@ -47,9 +52,20 @@ export function mountAlphabet(reference, createPlayer) {
     player.setSequence([characters[selected]], autoplay)
   }
 
-  buttons.forEach((button, index) => button.addEventListener('click', () => select(index, true)))
+  function revealAvatar(event) {
+    if (!event.detail || !compact.matches) return
+    const { top, bottom } = stage.getBoundingClientRect()
+    if (top < picker.getBoundingClientRect().bottom || bottom > nav.getBoundingClientRect().top) {
+      stage.scrollIntoView({ block: 'center' })
+    }
+  }
+
+  buttons.forEach((button, index) => button.addEventListener('click', event => {
+    select(index, true)
+    revealAvatar(event)
+  }))
   for (const button of reference.querySelectorAll('[data-comparison]')) {
-    button.addEventListener('click', () => {
+    button.addEventListener('click', event => {
       const [first, second, description] = comparisons[Number(button.dataset.comparison)]
       const firstIndex = characters.findIndex(letter => letter.label === first)
       select(firstIndex, false)
@@ -57,6 +73,7 @@ export function mountAlphabet(reference, createPlayer) {
       player.setSequence([characters[firstIndex], characters.find(letter => letter.label === second)], true)
       comparisonStatus.textContent = description
       comparisonStatus.hidden = false
+      revealAvatar(event)
     })
   }
   grid.addEventListener('keydown', event => {
@@ -80,5 +97,5 @@ export function mountAlphabet(reference, createPlayer) {
     }
   })
   select(0, false)
-  return () => player.dispose()
+  return player
 }

@@ -2,7 +2,7 @@
 
 O LibrasIA é uma iniciativa educacional sem fins lucrativos, desenvolvida por Luan Fernandes e Wellington Sales.
 
-O protótipo web reúne prática guiada de Libras, consulta ao alfabeto com leitura de letras pela câmera, demonstração de frases do catálogo e soletração de nomes.
+O protótipo web reúne uma trilha de aulas de Libras, prática com câmera, consulta ao alfabeto e demonstração de frases do catálogo.
 
 ## Como começar
 
@@ -29,8 +29,8 @@ LIBRASIA_DEMONSTRACAO=1 ./scripts/executar-local.sh
 ### Primeira sessão
 
 1. Em **Antes de começar**, informe como quer ser chamado. Ajuste os pontos das mãos, o personagem e o tema, se quiser. A câmera é opcional nessa tela. Clique em **Começar a praticar**. Você pode rever essas opções em **Configurações**.
-2. Em **Praticar**, comece por **Observar** para ver o avatar e fazer a atividade sem câmera. Para experimentar o reconhecimento, abra **Praticar com ajuda** e clique em **Ativar câmera**.
-3. Em **Área livre**, escolha uma das 27 letras no avatar e ative a câmera para ver a leitura ao vivo. Use **Adicionar letra** para montar o texto e **Ouvir** para ler a transcrição com uma voz local em português brasileiro. [Abrir Área livre](http://127.0.0.1:4205/#area-livre)
+2. Em **Aulas**, abra **Começar primeira aula**. A trilha **Primeiro encontro** passa por soletração do nome, bom dia, apresentação, pedido de repetição e agradecimento. No celular, alterne entre **Demonstração**, **Atividade** e **Ensaio**. Para usar a webcam nos exercícios guiados, abra **Abrir exercícios com câmera**.
+3. Em **Área livre**, use **Câmera** para a leitura ao vivo, **Alfabeto** para rever uma das 27 letras no avatar e **Transcrição** para editar e ouvir o texto. No celular, a câmera desliga ao mudar de aba dentro da Área livre. Adicione as letras ao texto enquanto estiver na aba **Câmera**. [Abrir Área livre](http://127.0.0.1:4205/#area-livre)
 4. Em **Tradutor**, experimente “Bom dia, meu nome é Ana” ou marque **Soletrar como nome** e digite um nome. Clique em **Gerar demonstração**.
 
 ## Roadmap e documentação

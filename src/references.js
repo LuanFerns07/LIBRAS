@@ -8,6 +8,10 @@ export const references = [
   ['Manuário Acadêmico e Escolar', 'Instituto Nacional de Educação de Surdos (INES)', 'https://manuario.ines.gov.br/'],
   ['Corpus de Libras', 'Universidade Federal de Santa Catarina (UFSC) · Publicações', 'https://corpuslibras.ufsc.br/publicacoes'],
   ['Clube de Libras', 'Universidade Federal do Ceará (UFC) · Projeto de extensão', 'https://faced.ufc.br/pt/extensao/programa-de-pos-graduacao-em-educacao/clube-de-libras-ufc/'],
+  ['Por favor em Libras', 'LIBRAS.SE · Demonstração em vídeo', 'https://libras.se/sinal/por-favor/'],
+  ['Repetir / de novo em Libras', 'USP · Glossário de verbos em vídeo', 'https://eaulas.usp.br/portal/Category/video.action?idItem=6522&idVideoVersion=8964'],
+  ['Obrigado em Libras', 'LIBRAS.SE · Demonstração em vídeo', 'https://libras.se/sinal/obrigado/'],
+  ['Uma primeira conversa em Libras', 'IFSC · Livro Estudo 1, seção 5.1', 'https://moodle4.ifsc.edu.br/mod/book/tool/print/index.php?id=274178#:~:text=5.1%20Uma%20primeira%20conversa'],
 ]
 
 export function mountReferences(main) {

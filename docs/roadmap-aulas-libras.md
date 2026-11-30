@@ -13,7 +13,7 @@ Em um diálogo da Unidade 1 da Enap, uma pessoa soletra seu nome. A outra pede e
 
 O roteiro em português para orientar o exercício é simples. Uma pessoa dá bom dia e se apresenta. A outra pede que repita o nome, por favor. A primeira soletra de novo e a segunda agradece. As falas em Libras terão demonstrações revisadas no contexto da conversa.
 
-## Aulas a implementar
+## Aulas da trilha em Praticar
 
 | Aula | O que a pessoa pratica | Atividade para concluir |
 | --- | --- | --- |
@@ -25,7 +25,8 @@ O roteiro em português para orientar o exercício é simples. Uma pessoa dá bo
 
 ## Ordem de implementação e aceite
 
-- [ ] **Primeira entrega.** Criar a entrada da trilha em **Praticar** e implementar as aulas 1 e 2. Reutilizar o avatar, a soletração e a sequência de apresentação com saudação que o LibrasIA já demonstra. Oferecer repetição e controle de velocidade nas demonstrações. [Catálogo atual](../src/catalog.js) · [Soletração e apresentação](../src/translate.js)
-- [ ] **Cortesia.** Preparar as demonstrações para o pedido de repetição com “Por favor” e o agradecimento. Registrar as referências e revisar a adequação linguística dos exemplos com uma pessoa fluente em Libras antes de marcar as aulas 3 e 4 como prontas.
-- [ ] **Conversa.** Implementar a aula 5 com o roteiro da trilha. Em cada aula, mostrar um exemplo em Libras, propor uma atividade de compreensão e permitir ensaiar. Nas respostas de compreensão, explicar a escolha e oferecer nova tentativa.
-- [ ] **Aceite no Chromium.** Concluir as cinco aulas com a câmera desativada, testar uma resposta incorreta e sua repetição, recarregar a página e retomar a trilha com o progresso salvo localmente. A prática por webcam é opcional e pode usar a leitura de letras individuais nas atividades que já têm suporte. [Cobertura atual do modelo](../ROADMAP_LIBRASIA.md#m4--alfabeto-palavras-frases-e-nomes)
+- [x] **Primeira entrega.** As aulas 1 e 2 reutilizam o avatar, a soletração e a apresentação de M9. É possível repetir a demonstração, ajustar a velocidade e ensaiar com um nome escolhido. [Soletração e apresentação](../src/translate.js)
+- [x] **Cortesia.** As aulas 3 e 4 usam clipes do avatar para “Repetir”, “Por favor” e “Obrigado”. As fontes externas ficam em **Saiba mais**. [Animações e fontes](animacoes.md#cortesia-e-primeira-conversa)
+- [x] **Conversa.** A aula 5 reproduz os quatro turnos no avatar, com controles para rever uma fala ou a conversa completa. As cinco aulas oferecem feedback e nova tentativa.
+- [ ] **Revisão linguística.** Revisar com pessoas fluentes em Libras as configurações de mão, as trajetórias, os marcadores não manuais e a composição dos turnos.
+- [x] **Aceite no Chromium.** O teste conclui as cinco aulas sem câmera, verifica uma resposta incorreta e uma nova tentativa, recarrega a página e retoma a trilha com o progresso salvo. Também verifica a interface a 320 px, a Área Livre com 27 letras e o acesso aos exercícios com câmera. [Teste da trilha](../tests/e2e/lessons.test.mjs)

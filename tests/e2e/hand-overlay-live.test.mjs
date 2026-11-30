@@ -5,6 +5,43 @@ import { withChromium } from './chromium.mjs'
 
 const appUrl = process.env.LIBRASIA_TEST_URL
 const videoFile = process.env.LIBRASIA_TEST_HAND_VIDEO
+const closeupVideo = process.env.LIBRASIA_TEST_CLOSEUP_VIDEO
+
+test('os pontos laranja aparecem com a mão em primeiro plano e somem ao desmarcar', {
+  skip: !appUrl || !closeupVideo,
+  timeout: 45_000,
+}, async () => {
+  const url = new URL('/#praticar/exercicios', appUrl)
+  await withChromium(async ({ navigate, permission, evaluate, waitUntil }) => {
+    await navigate(url.href)
+    await permission(url.origin, 'granted')
+    await evaluate(`(() => {
+      document.querySelector('[data-pref-name]').value = 'Teste'
+      document.querySelector('.setup-actions button').click()
+      document.querySelector('[data-stage="1"]').click()
+      document.querySelector('[data-camera-toggle]').click()
+    })()`, true)
+    await waitUntil('document.querySelector("[data-camera-state]").textContent === "Ativa"')
+    const orange = `(() => {
+      const canvas = document.querySelector('[data-hand-overlay]')
+      const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data
+      for (let index = 0; index < pixels.length; index += 4) {
+        if (pixels[index] === 255 && pixels[index + 3] === 255 &&
+            ((pixels[index + 1] === 158 && pixels[index + 2] === 53) ||
+            (pixels[index + 1] === 117 && pixels[index + 2] === 47))) return true
+      }
+      return false
+    })()`
+    await waitUntil(orange, 20000)
+    assert.equal(await evaluate('getComputedStyle(document.querySelector("video")).objectFit'), 'contain')
+    assert.equal(await evaluate('getComputedStyle(document.querySelector("[data-hand-overlay]")).objectFit'), 'contain')
+    assert.ok(await evaluate('document.querySelector("[data-hand-points]").getBoundingClientRect().width > 1'))
+    await evaluate('document.querySelector("[data-hand-points]").click()', true)
+    assert.equal(await evaluate(orange), false)
+    await evaluate('document.querySelector("[data-hand-points]").click()', true)
+    await waitUntil(orange, 15000)
+  }, { videoFile: closeupVideo })
+})
 
 function observeOverlay() {
   const video = document.querySelector('video')
@@ -30,7 +67,7 @@ function observeOverlay() {
         painted = true
         if (pixels[i + 3] < 245) continue
         const [r, g, b] = [pixels[i], pixels[i + 1], pixels[i + 2]]
-        const side = r === 217 && g === 184 && b === 255 ? 0 : r === 117 && g === 240 && b === 206 ? 1 : -1
+        const side = r === 255 && g === 158 && b === 53 ? 0 : r === 255 && g === 117 && b === 47 ? 1 : -1
         if (side < 0) continue
         const row = Math.floor(i / 4 / width)
         hands[side].count += 1
@@ -163,7 +200,7 @@ test('os pontos das duas mãos acompanham a câmera antes, durante e depois da t
       assert.deepEqual(layout.backing, layout.source)
     }
     await page('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false })
-    await navigate(base.href + '#praticar')
+    await navigate(base.href + '#praticar/exercicios')
     await click('[data-stage="1"]')
     await permission(base.origin, 'granted')
     await evaluate(`(${observeOverlay})()`)
@@ -179,7 +216,7 @@ test('os pontos das duas mãos acompanham a câmera antes, durante e depois da t
       assert.ok(evidence.single.some(paint => paint.joints === 21), 'A mão visível deve manter as 21 articulações durante a oclusão.')
       assert.ok(evidence.returned.some(paint => paint.joints === 42), 'As 42 articulações devem voltar com a segunda mão.')
       context.diagnostic(`Ciclo ${evidence.cycle}: ${evidence.initial.length} pinturas com duas mãos, ` +
-        `${evidence.single.length} só com a mão ${evidence.visibleSide === 0 ? 'lilás' : 'verde'} e ` +
+        `${evidence.single.length} só com a mão ${evidence.visibleSide === 0 ? 'laranja claro' : 'laranja escuro'} e ` +
         `${evidence.returned.length} com as duas mãos de volta.`)
       assert.equal(await evaluate(state), 'ready')
       await assertLayout(1280, 900, false)

@@ -76,6 +76,16 @@ O combinado reconheceu Aluno S11-1 em duas tentativas com gravação da partiç�
 - [Luciana Marques Vale, Curso Básico de Libras, p. 12, repositório Enap](https://repositorio.enap.gov.br/items/367214fd-f325-49e6-8f9b-af29fa258be3). A Enap detém os direitos e sua licença permite uso educacional com crédito, sem uso comercial.
 - [Rodrigo Nogueira Machado, 2016, tabela 5 e explicação nas pp. 79–81, repositório UFSC](https://repositorio.ufsc.br/bitstream/123456789/173253/1/343702.pdf#page=81)
 
+## Cortesia e primeira conversa
+
+| Clipe | Forma demonstrada |
+| --- | --- |
+| `signal-por-favor` | Palmas unidas à frente do peito e aproximadas do corpo. [Editora da UFU, figura 55](https://edufu.ufu.br/sites/edufu.ufu.br/files/e-book_lingua_brasileira_de_sinais_v3_2016_0.pdf) · [Descrição do movimento, Sing Libras](https://www.singlibras.com/dicionario/por-favor) |
+| `signal-repetir` | Mão em L à frente do tronco, com giro do pulso e movimento vertical. [Sinalib](https://sinalib.com.br/sinal/repetir) · [Registro em SignWriting](https://publicacao.copels.com.br/index.php/ling/article/download/735/334/1368) |
+| `signal-obrigado` | Mão aberta junto à testa e deslocada em arco para a frente, terminando com a palma voltada para cima. [Libras Básico I, Uniasselvi](https://www.uniasselvi.com.br/extranet/o-2.0/download/arqu_download.php?link=39426) |
+
+A conversa combina os clipes com a saudação, a apresentação e a datilologia já disponíveis. A animação é preliminar e a revisão linguística inclui as variantes e as expressões faciais de cada turno.
+
 ## Verificação técnica
 
 Em 26 de novembro de 2026, o Chromium 156.0.8078.79 em modo headless com WebGL no Debian 13 renderizou as poses A, C, M, CINCO, AMARELO e ESPELHO. A verificação do player reproduziu I, J, uma pausa e duas ocorrências de N na ordem correta, congelou a imagem ao pausar, retomou em outra velocidade e reiniciou a fila. A animação BOM DIA encerrou na segunda pose, e a variante histórica de ALUNO foi reproduzida em uma área estreita. A suíte `tests/avatar.test.js` também amostra a geometria e o enquadramento de todos os clipes.

@@ -13,7 +13,7 @@ test('revogar a câmera durante uma tentativa cancela a captura e permite retom�
   skip: !enabled || !appUrl,
   timeout: 70000,
 }, async context => {
-  const url = new URL('/#praticar', appUrl)
+  const url = new URL('/#praticar/exercicios', appUrl)
   assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname), 'Use a prévia local para testar a câmera.')
   assert.ok(!(physical && videoFile), 'Escolha a webcam física ou a gravação.')
   if (videoFile) await access(videoFile)

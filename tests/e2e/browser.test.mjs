@@ -98,35 +98,38 @@ test('aplicação compilada navega, reproduz o avatar, traduz e controla a câme
     const click = selector => evaluate('document.querySelector(' + JSON.stringify(selector) + ').click()', true)
     const text = selector => evaluate('document.querySelector(' + JSON.stringify(selector) + ').textContent.trim()')
     const open = async (route, heading) => {
-      await click('[data-page="' + route + '"]')
+      const pageId = route.split('/')[0]
+      if (route.includes('/')) await evaluate('location.hash = ' + JSON.stringify('#' + route))
+      else await click('[data-page="' + route + '"]')
       await waitUntil('document.querySelector("main h1")?.textContent === ' + JSON.stringify(heading))
-      assert.equal(await evaluate('document.querySelector("[aria-current=page]").dataset.page'), route)
+      assert.equal(await evaluate('document.querySelector("[aria-current=page]").dataset.page'), pageId)
       assert.equal(await evaluate('document.activeElement.id'), 'conteudo')
     }
 
     await page('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false })
     await navigate(base)
-    assert.equal(await text('h1'), 'Pratique Libras')
-    assert.equal(await evaluate('document.querySelector("video").srcObject'), null)
-    assert.equal(await evaluate('document.querySelector("[data-camera-toggle]").disabled'), true)
-    assert.equal(await evaluate('document.querySelectorAll(".media-layout > section")[0].getBoundingClientRect().top === document.querySelectorAll(".media-layout > section")[1].getBoundingClientRect().top'), true)
+    assert.equal(await text('h1'), 'Primeiro encontro')
+    await evaluate('document.querySelector("[data-pref-name]").value = "Pessoa de teste"')
+    await click('.setup-actions button')
+    assert.equal(await evaluate('document.querySelector("video")'), null)
 
     await page('Page.navigate', { url: base + '#alfabeto' })
     await waitUntil('location.hash === "#area-livre" && document.querySelector("main h1")?.textContent === "Área livre"')
     assert.equal(await evaluate('document.querySelector("[data-page=alfabeto]")'), null)
     assert.equal(await evaluate('document.querySelector("[aria-current=page]").dataset.page'), 'area-livre')
+    await waitUntil('!!document.querySelector("[data-avatar] canvas")')
     assert.equal(await evaluate('!!document.querySelector("[data-avatar] canvas").getContext("webgl2")'), true)
     assert.equal(await evaluate('Array.from(document.querySelectorAll(".letter-grid button"), el => el.textContent).join("")'), 'ABCDEFGHIJKLMNOPQRSTUVWXYZÇ')
-    await evaluate('document.querySelector("[data-hand-points]").focus()')
+    await evaluate('document.querySelector("[data-focus-mode]").focus()')
     await key('Tab', 9)
     assert.equal(await evaluate('document.activeElement.textContent'), 'A')
     assert.equal(await evaluate('document.activeElement.matches(":focus-visible") && getComputedStyle(document.activeElement).outlineStyle !== "none"'), true)
     await key('ArrowRight', 39)
-    assert.equal(await text('[aria-pressed="true"]'), 'B')
+    assert.equal(await text('.letter-grid [aria-pressed="true"]'), 'B')
     await key('End', 35)
-    assert.equal(await text('[aria-pressed="true"]'), 'Ç')
+    assert.equal(await text('.letter-grid [aria-pressed="true"]'), 'Ç')
     await key('ArrowLeft', 37)
-    assert.equal(await text('[aria-pressed="true"]'), 'Z')
+    assert.equal(await text('.letter-grid [aria-pressed="true"]'), 'Z')
     await click('[data-play]')
     assert.equal(await text('[data-play]'), 'Pausar')
     await click('[data-play]')
@@ -218,7 +221,7 @@ test('aplicação compilada navega, reproduz o avatar, traduz e controla a câme
       return
     }
 
-    await open('praticar', 'Pratique Libras')
+    await open('praticar/exercicios', 'Cinco')
     assert.equal(await text('[data-practice-compare]'), 'Comparar com Espelho')
     await click('[data-practice-compare]')
     assert.match(await text('#practice-contrast'), /Espelho.*rotação do punho/u)
@@ -232,14 +235,14 @@ test('aplicação compilada navega, reproduz o avatar, traduz e controla a câme
     await click('.practice-activity [type="submit"]')
     assert.match(await text('[data-quiz-status]'), /Resposta correta/)
     await click('[data-review]')
-    assert.match(await text('[data-stage-title]'), /Cinco · Praticar com ajuda/)
+    assert.match(await text('[data-stage-title]'), /Praticar com ajuda/)
     assert.equal(await evaluate('document.activeElement.dataset.stage'), '1')
     assert.equal(await evaluate('document.querySelector("[data-practice-compare]").hidden'), true)
     await evaluate('window.oldDocument = true')
     await page('Page.reload')
     await waitUntil('!window.oldDocument && document.readyState === "complete" && !!document.querySelector("[data-review]")')
     await click('[data-review]')
-    assert.match(await text('[data-stage-title]'), /Cinco · Praticar com ajuda/)
+    assert.match(await text('[data-stage-title]'), /Praticar com ajuda/)
 
     if (!voiceEnabled) await evaluate('Object.defineProperty(window, "speechSynthesis", { value: undefined, configurable: true }); true')
     await open('area-livre', 'Área livre')
@@ -315,6 +318,7 @@ test('aplicação compilada navega, reproduz o avatar, traduz e controla a câme
     assert.deepEqual(await evaluate('Array.from(document.querySelectorAll("main li a"), a => new URL(a.href).hostname)'), [
       'indl.iphan.gov.br', 'editora.ufsc.br', 'm.grupoa.com.br', 'dicionario.ines.gov.br',
       'manuario.ines.gov.br', 'corpuslibras.ufsc.br', 'faced.ufc.br',
+      'libras.se', 'eaulas.usp.br', 'libras.se', 'moodle4.ifsc.edu.br',
     ])
     assert.equal(await evaluate(`Array.from(document.querySelectorAll('.reference-list a')).every(link =>
       link.target === '_blank' && link.relList.contains('noopener') && link.relList.contains('noreferrer'))`), true)
@@ -334,9 +338,8 @@ test('aplicação compilada navega, reproduz o avatar, traduz e controla a câme
     assert.equal(await evaluate(transcription + '.value'), '')
 
     await page('Emulation.setDeviceMetricsOverride', { width: 390, height: 840, deviceScaleFactor: 1, mobile: true })
-    await open('praticar', 'Pratique Libras')
+    await open('praticar', 'Primeiro encontro')
     assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true)
-    assert.equal(await evaluate('document.querySelectorAll(".media-layout > section")[0].getBoundingClientRect().bottom <= document.querySelectorAll(".media-layout > section")[1].getBoundingClientRect().top'), true)
 
     if (process.env.LIBRASIA_TEST_SCREENSHOT) {
       const { data } = await page('Page.captureScreenshot', { format: 'png' })
@@ -359,12 +362,9 @@ test('aplicação compilada navega, reproduz o avatar, traduz e controla a câme
     await tap('[data-page="area-livre"]')
     await waitUntil('document.querySelector("main h1")?.textContent === "Área livre"')
     assert.equal(await fit(390), true)
-    assert.equal(await evaluate(`(() => {
-      const camera = document.querySelector('video').closest('.media-card').getBoundingClientRect()
-      const alphabet = document.querySelector('[data-alphabet-reference]').getBoundingClientRect()
-      const transcription = document.querySelector('.free-transcription').getBoundingClientRect()
-      return camera.bottom <= alphabet.top && alphabet.bottom <= transcription.top
-    })()`), true)
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".app-nav")).position'), 'fixed')
+    assert.equal(await evaluate('document.querySelector("#free-alphabet").getClientRects().length'), 0)
+    await tap('[data-compact-tab="alfabeto"]')
     await tap('.letter-grid button:last-child')
     assert.equal(await text('[data-player-step]'), 'Ç')
 

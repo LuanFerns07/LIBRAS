@@ -273,7 +273,7 @@ O marco de publicação na Vercel depende do aceite de M7 e da autorização dos
 
 ### Trilha de aulas · Primeiro encontro
 
-- [ ] Implementar a trilha inicial de soletração do nome, saudação, apresentação, pedido de repetição e agradecimento. Começar pelas duas primeiras aulas com o avatar e a apresentação de M9. [Roadmap das aulas, fontes e critérios de aceite](docs/roadmap-aulas-libras.md)
+- [x] Disponibilizar em Praticar a trilha de cinco aulas com demonstrações, atividades sem câmera, ensaio e progresso local. A revisão linguística segue aberta. [Roadmap das aulas, fontes e critérios de aceite](docs/roadmap-aulas-libras.md)
 
 ### M8 e M9 · Checklist de conteúdo e aprendizagem
 

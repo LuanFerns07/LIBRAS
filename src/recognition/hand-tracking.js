@@ -1,6 +1,6 @@
 import { createFrameWatchdog } from './frame-watchdog.js'
 
-export function trackHands(video, { onFrame, onError, onStall, readLetters }) {
+export function trackHands(video, { onFrame, onError, onStall, readLetters, showOverlay }) {
   // O carregador WASM do MediaPipe usa importScripts em um worker clássico.
   const url = new URL(`${import.meta.env.BASE_URL}hand-tracker.worker.js`, location.href)
   const worker = new Worker(url)
@@ -84,7 +84,7 @@ export function trackHands(video, { onFrame, onError, onStall, readLetters }) {
         void sendLatest()
         return
       }
-      worker.postMessage({ frame, timestamp: request.timestamp, readLetters: readLetters?.() }, [frame])
+      worker.postMessage({ frame, timestamp: request.timestamp, readLetters: readLetters?.(), showOverlay: showOverlay?.() }, [frame])
     } catch {
       frame?.close()
       if (closed) return
@@ -112,7 +112,7 @@ export function trackHands(video, { onFrame, onError, onStall, readLetters }) {
       inFlight = undefined
       if (visible && request?.generation === generation &&
           request.width === video.videoWidth && request.height === video.videoHeight) {
-        onFrame({ ...data.hands, alternateHand: data.alternateHand,
+        onFrame({ ...data.hands, alternateHand: data.alternateHand, closeupHands: data.closeupHands,
           timestamp: request.mediaTime * 1000, aspect: request.width / request.height })
       }
       void sendLatest()

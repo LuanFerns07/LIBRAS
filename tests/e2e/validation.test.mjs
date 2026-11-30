@@ -17,8 +17,8 @@ const copyTiming = process.env.LIBRASIA_TEST_COPY_TIMING === '1'
 const videoFile = process.env.LIBRASIA_TEST_VIDEO
 
 async function copyRecordedTiming({ navigate, evaluate, waitUntil, page, permission }, url) {
-  const normal = new URL('/#praticar', url).href
-  const capture = new URL('/?validacao=1#praticar', url).href
+  const normal = new URL('/#praticar/exercicios', url).href
+  const capture = new URL('/?validacao=1#praticar/exercicios', url).href
   const panel = 'document.querySelector("[data-validation-measurement]")'
   const click = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`, true)
   await navigate(normal)
@@ -118,7 +118,7 @@ test('a ficha local abre no pacote e exporta observações com a versão servida
     if (copyTiming) {
       assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#capture-links:not([hidden]) a'), link =>
         [link.getAttribute('href'), link.target])`), [
-        ['/?validacao=1#praticar', '_blank'], ['/?validacao=1#area-livre', '_blank'],
+        ['/?validacao=1#praticar/exercicios', '_blank'], ['/?validacao=1#area-livre', '_blank'],
       ])
     }
     await evaluate('document.querySelector("#load-version").click()')

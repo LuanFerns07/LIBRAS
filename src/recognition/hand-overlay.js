@@ -55,8 +55,9 @@ export function handOverlay(canvas, video) {
         canvas.height = video.videoHeight
       }
       clear()
-      draw(frame.leftHand, '#ffd60a')
-      draw(frame.rightHand, '#ff7a5e')
+      const hands = frame.closeupHands ?? frame
+      draw(hands.leftHand, '#ff9e35')
+      draw(hands.rightHand, '#ff752f')
     },
   }
 }

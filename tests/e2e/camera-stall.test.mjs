@@ -45,7 +45,7 @@ test('a prática apaga os pontos e cancela a tentativa ao parar de receber víde
   skip: !appUrl || !videoFile,
   timeout: 45000,
 }, async () => {
-  const url = new URL('/#praticar', appUrl)
+  const url = new URL('/#praticar/exercicios', appUrl)
   assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname))
   await withChromium(async ({ navigate, evaluate, permission, waitUntil }) => {
     const camera = 'document.querySelector("[data-camera-state]").textContent'

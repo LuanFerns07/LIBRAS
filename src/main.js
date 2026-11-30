@@ -1,10 +1,10 @@
 import './styles.css'
-import { createPlayer } from './avatar/player.js'
 import { mountReferences } from './references.js'
 import { getTheme, mountShell, navigate, setTheme } from './shell.js'
 import { mountProfile } from './profile.js'
 import { mountSetup } from './setup.js'
 import { mountFree } from './views/free.js'
+import { mountLessons } from './views/lessons.js'
 import { mountPractice } from './views/practice.js'
 import { mountTranslator } from './views/translator.js'
 
@@ -15,12 +15,15 @@ root.querySelectorAll('[data-open-setup]').forEach(button => button.addEventList
 const profile = mountProfile(root)
 root.querySelectorAll('[data-open-profile]').forEach(button => button.addEventListener('click', () => profile.open()))
 const freeDraft = { text: '' }
+const loadPlayer = () => import('./avatar/player.js').then(runtime => runtime.createPlayer)
 const openEngine = mode => import('./recognition/engine.js')
   .then(runtime => mode === 'letter' ? runtime.openAlphabetEngine() : runtime.openEngine())
 
 navigate(root, main, {
-  praticar: container => mountPractice(container, { createPlayer, openEngine }),
-  tradutor: container => mountTranslator(container, createPlayer),
-  'area-livre': container => mountFree(container, { createPlayer, openEngine, draft: freeDraft }),
+  praticar: (container, section) => section === 'exercicios'
+    ? mountPractice(container, { loadPlayer, openEngine })
+    : mountLessons(container, loadPlayer, section),
+  tradutor: container => mountTranslator(container, loadPlayer),
+  'area-livre': container => mountFree(container, { loadPlayer, openEngine, draft: freeDraft }),
   'saiba-mais': mountReferences,
 })

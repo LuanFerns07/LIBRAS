@@ -116,3 +116,9 @@ export function catalogTranscription(glosses) {
 }
 
 export const spellingPause = Object.freeze({ id: 'pause', label: 'Pausa' })
+
+export const courtesy = {
+  favor: { id: 'signal-por-favor', label: 'Por favor' },
+  repeat: { id: 'signal-repetir', label: 'Repetir' },
+  thanks: { id: 'signal-obrigado', label: 'Obrigado' },
+}

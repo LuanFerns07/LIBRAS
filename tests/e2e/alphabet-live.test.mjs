@@ -48,7 +48,7 @@ test('a Área livre lê uma letra ao vivo sem iniciar uma tentativa', {
         avatarLetter: reference.querySelector('[data-player-step]').textContent,
         cameraContinues: video.srcObject.getVideoTracks()[0] === window.cameraTrack && window.cameraTrack.readyState === 'live',
         liveLetter: output.querySelector('[data-live-character]').textContent,
-        attemptHidden: document.querySelector('[data-attempt]').hidden,
+        attemptPresent: !!document.querySelector('[data-attempt]'),
         signalControls: !!document.querySelector('[data-free-mode], [data-signal-modes]'),
         pointsVisible: !overlay.hidden && document.querySelector('[data-hand-points]').checked,
         pointsAligned: ['x', 'y', 'width', 'height'].every(key =>
@@ -57,7 +57,7 @@ test('a Área livre lê uma letra ao vivo sem iniciar uma tentativa', {
       }
     })()`), {
       beside: true, avatarBeside: true, avatarLetter: letter === 'Ç' ? 'Z' : 'Ç', cameraContinues: true, liveLetter: letter,
-      attemptHidden: true, signalControls: false, pointsVisible: true, pointsAligned: true, written: '',
+      attemptPresent: false, signalControls: false, pointsVisible: true, pointsAligned: true, written: '',
     })
     if (expectedRanking === '1') {
       const scores = await evaluate(`(() => {
@@ -146,7 +146,7 @@ test('a Prática oferece 27 letras e mostra a leitura real mesmo com outra letra
   skip: !appUrl || !videoFile || !testPractice,
   timeout: 35_000,
 }, async () => {
-  const url = new URL('/#praticar', appUrl)
+  const url = new URL('/#praticar/exercicios', appUrl)
   const target = letter === 'A' ? 'letter-b' : 'letter-a'
   assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname))
   await withChromium(async ({ navigate, evaluate, permission, waitUntil }) => {
@@ -174,7 +174,7 @@ test('a Prática oferece 27 letras e mostra a leitura real mesmo com outra letra
 })
 
 async function observeTransitions(view, videoFile, until) {
-  const url = new URL('/#' + view, appUrl)
+  const url = new URL(view === 'praticar' ? '/#praticar/exercicios' : '/#area-livre', appUrl)
   assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname))
   return withChromium(async ({ navigate, evaluate, permission, waitUntil }) => {
     await navigate(url.href)
