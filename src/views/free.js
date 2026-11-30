@@ -7,12 +7,14 @@ import { recordUseDay, streakMarkup } from '../streak.js'
 
 export function mountFree(main, { loadPlayer, openEngine, draft }) {
   main.innerHTML = `
-    <div class="page-heading">
-      <h1>Área livre</h1>
-      <p>Consulte o alfabeto no avatar e sinalize uma letra por vez para a câmera.</p>
-      <button class="button" type="button" data-start-tour>Como usar a Área livre</button>
+    <div class="page-top">
+      <div class="page-heading">
+        <h1>Área livre</h1>
+        <p>Consulte o alfabeto no avatar e sinalize uma letra por vez para a câmera.</p>
+        <button class="button tour-trigger" type="button" data-start-tour>Como usar a Área livre</button>
+      </div>
+      ${streakMarkup(recordUseDay())}
     </div>
-    ${streakMarkup(recordUseDay())}
     ${panelPicker('Área livre', [['camera', 'Câmera', 'free-camera'], ['alfabeto', 'Alfabeto', 'free-alphabet'], ['texto', 'Transcrição', 'free-text']])}
     <div class="media-layout free-layout">
       <div class="free-camera-panel" id="free-camera" data-compact-panel="camera">
