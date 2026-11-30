@@ -1,10 +1,14 @@
 const key = 'librasia:streak:v1'
 
+function browserStorage() {
+  try { return globalThis.localStorage } catch { return undefined }
+}
+
 function dayStamp(date) {
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
 }
 
-export function readStreak(storage = globalThis.localStorage) {
+export function readStreak(storage = browserStorage()) {
   try {
     const value = JSON.parse(storage?.getItem(key))
     if (!value || !Number.isInteger(value.current) || !Number.isInteger(value.best) || !Number.isInteger(value.totalDays) || typeof value.lastActive !== 'string') return { current: 0, best: 0, totalDays: 0, lastActive: '' }
@@ -12,7 +16,7 @@ export function readStreak(storage = globalThis.localStorage) {
   } catch { return { current: 0, best: 0, totalDays: 0, lastActive: '' } }
 }
 
-export function recordUseDay(storage = globalThis.localStorage, today = new Date()) {
+export function recordUseDay(storage = browserStorage(), today = new Date()) {
   const previous = readStreak(storage)
   const stamp = dayStamp(today)
   const last = previous.lastActive ? dayStamp(new Date(`${previous.lastActive}T00:00:00`)) : 0

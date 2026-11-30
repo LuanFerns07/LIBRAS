@@ -27,3 +27,18 @@ test('resets after a missed day while preserving the record', () => {
   assert.deepEqual(gap, { current: 1, best: 2, totalDays: 3, lastActive: '2026-05-04' })
   assert.deepEqual(readStreak(store), gap)
 })
+
+test('Área Livre pode abrir quando o navegador bloqueia localStorage', () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    get() { throw new Error('Storage blocked') },
+  })
+  try {
+    assert.equal(recordUseDay(undefined, new Date(2026, 4, 1)).current, 1)
+    assert.deepEqual(readStreak(), { current: 0, best: 0, totalDays: 0, lastActive: '' })
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'localStorage', original)
+    else delete globalThis.localStorage
+  }
+})

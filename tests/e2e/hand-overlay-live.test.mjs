@@ -11,14 +11,15 @@ test('os pontos laranja aparecem com a mão em primeiro plano e somem ao desmarc
   skip: !appUrl || !closeupVideo,
   timeout: 45_000,
 }, async () => {
-  const url = new URL('/#praticar/exercicios', appUrl)
-  await withChromium(async ({ navigate, permission, evaluate, waitUntil }) => {
+  const url = new URL('/#area-livre', appUrl)
+  await withChromium(async ({ page, navigate, permission, evaluate, waitUntil }) => {
+    await page('Page.addScriptToEvaluateOnNewDocument', { source:
+      'Object.defineProperty(window, "localStorage", { configurable: true, get() { throw new DOMException("Bloqueado", "SecurityError") } })' })
     await navigate(url.href)
     await permission(url.origin, 'granted')
     await evaluate(`(() => {
       document.querySelector('[data-pref-name]').value = 'Teste'
       document.querySelector('.setup-actions button').click()
-      document.querySelector('[data-stage="1"]').click()
       document.querySelector('[data-camera-toggle]').click()
     })()`, true)
     await waitUntil('document.querySelector("[data-camera-state]").textContent === "Ativa"')
