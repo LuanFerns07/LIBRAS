@@ -1148,3 +1148,18 @@ body {
     var(--bg);
 }
 .app-shell, .app-content { background: transparent; }
+
+/* ===== Direção editorial no celular ===== */
+@media (max-width: 52rem), (hover: none) and (max-height: 36rem) {
+  h1, .page-heading h1, .practice-grid h1 { font-size: clamp(2.3rem, 11vw, 3.1rem); }
+  .page-heading, .page-top { padding-bottom: 1rem; }
+  .page-top .page-heading { padding-bottom: 0; }
+  .streak-number { font-size: 2.6rem; }
+  .trail-big strong { font-size: 3rem; }
+  .app-nav .nav-link { border-radius: var(--r-sm); }
+  .app-nav .nav-link[aria-current="page"] { background: var(--ink); color: var(--bg); }
+  .app-nav .nav-link[aria-current="page"] svg { color: var(--signal); }
+  .compact-picker { border-radius: var(--r-sm); }
+  .compact-picker button { border-radius: var(--r-sm); font-family: var(--display); font-stretch: 96%; }
+  .compact-picker button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
+}
