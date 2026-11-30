@@ -17,6 +17,9 @@ async function start() {
     },
     runningMode,
     numHands,
+    minHandDetectionConfidence: .6,
+    minHandPresenceConfidence: .6,
+    minTrackingConfidence: .55,
   })
   const task = await openTask(2)
   const canvas = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(1, 1) : null
@@ -35,6 +38,9 @@ async function start() {
     }
     if (!closeupTask) return
     try {
+      // A leitura ampliada é mais cara que a leitura principal. Limite-a também
+      // quando encontra mãos, para não bloquear a fila do worker em cada quadro.
+      nextCloseup = timestamp + 125
       // Simula afastar a câmera, acrescentando espaço ao redor da imagem.
       const width = frame.displayWidth ?? frame.width
       const height = frame.displayHeight ?? frame.height
@@ -88,14 +94,14 @@ async function start() {
     const points = result.landmarks[0]
     const width = frame.displayWidth ?? frame.width
     const height = frame.displayHeight ?? frame.height
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width
+      canvas.height = height
+    }
     if (!alternateTask || result.landmarks.length !== 1 || category?.categoryName !== 'Right' ||
         points?.length !== 21 || !fingersPointDown(points, width / height)) return
 
     try {
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width
-        canvas.height = height
-      }
       context.setTransform(-1, 0, 0, 1, width, 0)
       context.drawImage(frame, 0, 0, width, height)
       const { landmarks: [alternate] } = alternateTask.detectForVideo(canvas, timestamp)

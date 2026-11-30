@@ -8,10 +8,34 @@ const fingers = [
 ]
 const joins = fingers.flatMap(finger => finger.slice(1).map((point, index) => [finger[index], point]))
 const validPoint = point => Number.isFinite(point?.x) && Number.isFinite(point?.y)
+// Curta tolerância para uma falha isolada do detector, sem deixar pontos
+// aparentes por muito tempo depois que a mão saiu do enquadramento.
+const missingHandGraceMs = 450
 
 export function handOverlay(canvas, video) {
   const context = canvas.getContext('2d')
-  const clear = () => context?.clearRect(0, 0, canvas.width, canvas.height)
+  const remembered = { leftHand: null, rightHand: null }
+  let dimensions = ''
+  const clearPixels = () => context?.clearRect(0, 0, canvas.width, canvas.height)
+  const clear = () => {
+    remembered.leftHand = null
+    remembered.rightHand = null
+    clearPixels()
+  }
+
+  function currentOrRecent(name, points, timestamp) {
+    const detected = points?.length === 21 && points.every(validPoint)
+    if (detected) {
+      remembered[name] = { points, timestamp }
+      return points
+    }
+    const previous = remembered[name]
+    if (previous && timestamp >= previous.timestamp && timestamp - previous.timestamp <= missingHandGraceMs) {
+      return previous.points
+    }
+    remembered[name] = null
+    return []
+  }
 
   function draw(hand, color) {
     if (hand.length !== 21) return
@@ -50,14 +74,18 @@ export function handOverlay(canvas, video) {
     clear,
     paint(frame) {
       if (!context || canvas.hidden || !video.videoWidth || !video.videoHeight) return
+      const size = `${video.videoWidth}x${video.videoHeight}`
+      if (dimensions && dimensions !== size) clear()
+      dimensions = size
       if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
         canvas.width = video.videoWidth
         canvas.height = video.videoHeight
       }
-      clear()
+      clearPixels()
       const hands = frame.closeupHands ?? frame
-      draw(hands.leftHand, '#ff9e35')
-      draw(hands.rightHand, '#ff752f')
+      const timestamp = Number.isFinite(frame.timestamp) ? frame.timestamp : performance.now()
+      draw(currentOrRecent('leftHand', hands.leftHand, timestamp), '#ff9e35')
+      draw(currentOrRecent('rightHand', hands.rightHand, timestamp), '#ff752f')
     },
   }
 }

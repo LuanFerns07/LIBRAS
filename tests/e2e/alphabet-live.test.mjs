@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
+import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 import { withChromium } from './chromium.mjs'
 
 const appUrl = process.env.LIBRASIA_TEST_URL
-const videoFile = process.env.LIBRASIA_TEST_LETTER_VIDEO
+const videoFile = process.env.LIBRASIA_TEST_LETTER_VIDEO ??
+  fileURLToPath(new URL('../fixtures/libras/alphabet-b-ufsm.y4m', import.meta.url))
 const transitionVideo = process.env.LIBRASIA_TEST_M_N_VIDEO
 const sequenceVideo = process.env.LIBRASIA_TEST_M_N_U_VIDEO
 const letter = process.env.LIBRASIA_TEST_EXPECT_LETTER || 'B'
@@ -22,7 +24,8 @@ test('a Área livre lê uma letra ao vivo sem iniciar uma tentativa', {
 }, async () => {
   const url = new URL('/#area-livre', appUrl)
   assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname))
-  await withChromium(async ({ navigate, evaluate, permission, waitUntil }) => {
+  await withChromium(async ({ page, navigate, evaluate, permission, waitUntil }) => {
+    await page('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false })
     await navigate(url.href)
     await permission(url.origin, 'granted')
     await evaluate(`(() => {

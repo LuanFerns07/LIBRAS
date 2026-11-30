@@ -2,7 +2,8 @@ import { createFrameWatchdog } from './frame-watchdog.js'
 
 export function trackHands(video, { onFrame, onError, onStall, readLetters, showOverlay }) {
   // O carregador WASM do MediaPipe usa importScripts em um worker clássico.
-  const url = new URL(`${import.meta.env.BASE_URL}hand-tracker.worker.js`, location.href)
+  const baseUrl = import.meta.env?.BASE_URL ?? '/'
+  const url = new URL(`${baseUrl}hand-tracker.worker.js`, location.href)
   const worker = new Worker(url)
   const videoCallback = typeof video.requestVideoFrameCallback === 'function'
   let ready = false
@@ -55,10 +56,12 @@ export function trackHands(video, { onFrame, onError, onStall, readLetters, show
     if (!visible || closed) return
     const mediaTime = metadata?.mediaTime ?? video.currentTime
     const { videoWidth: width, videoHeight: height } = video
-    if (video.readyState >= 2 && width && height && mediaTime !== lastMediaTime) {
+    // requestVideoFrameCallback já garante que há um novo quadro. Em câmeras
+    // ao vivo, mediaTime pode repetir; não use esse relógio para descartar vídeo.
+    if (video.readyState >= 2 && width && height && (videoCallback || mediaTime !== lastMediaTime)) {
       lastMediaTime = mediaTime
       watchdog.refresh()
-      latest = { generation, width, height, timestamp: now, mediaTime }
+      latest = { generation, width, height, timestamp: now }
       void sendLatest()
     }
     schedule()
@@ -113,7 +116,7 @@ export function trackHands(video, { onFrame, onError, onStall, readLetters, show
       if (visible && request?.generation === generation &&
           request.width === video.videoWidth && request.height === video.videoHeight) {
         onFrame({ ...data.hands, alternateHand: data.alternateHand, closeupHands: data.closeupHands,
-          timestamp: request.mediaTime * 1000, aspect: request.width / request.height })
+          timestamp: request.timestamp, aspect: request.width / request.height })
       }
       void sendLatest()
     }

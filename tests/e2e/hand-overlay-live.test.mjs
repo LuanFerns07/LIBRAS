@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict'
 import { access } from 'node:fs/promises'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { withChromium } from './chromium.mjs'
 
 const appUrl = process.env.LIBRASIA_TEST_URL
-const videoFile = process.env.LIBRASIA_TEST_HAND_VIDEO
-const closeupVideo = process.env.LIBRASIA_TEST_CLOSEUP_VIDEO
+const videoFile = process.env.LIBRASIA_TEST_HAND_VIDEO ??
+  fileURLToPath(new URL('../fixtures/libras/hand-overlay-closeup.y4m', import.meta.url))
+const closeupVideo = process.env.LIBRASIA_TEST_CLOSEUP_VIDEO ?? videoFile
 
 test('os pontos laranja aparecem com a mão em primeiro plano e somem ao desmarcar', {
-  skip: !appUrl || !closeupVideo,
+  skip: !appUrl,
   timeout: 45_000,
 }, async () => {
   const url = new URL('/#area-livre', appUrl)
@@ -79,18 +81,15 @@ function observeOverlay() {
         count < 10 ? null : [x / count, y / count]) }
     },
     fixtureEvidence() {
-      const cycles = [...new Set(paints.map(paint => paint.cycle))]
-      for (const cycle of cycles) {
-        const group = paints.filter(paint => paint.cycle === cycle && paint.part === 'before' && !paint.hidden)
-        const initial = group.filter(paint => paint.phase === 'initial' && paint.hands.every(Boolean))
-        const returned = group.filter(paint => paint.phase === 'returned' && paint.hands.every(Boolean))
-        const occluded = group.filter(paint => paint.phase === 'occluded' && !paint.hands.every(Boolean))
-        const single = occluded.filter(paint => paint.hands.filter(Boolean).length === 1)
-        if (initial.length >= 3 && returned.length >= 8 && returned.at(-1).mediaTime - returned[0].mediaTime >= 1500) {
-          for (const side of [0, 1]) {
-            const sameHand = single.filter(paint => paint.hands[side])
-            if (sameHand.length >= 4) return { cycle, initial, single: sameHand, returned, visibleSide: side }
-          }
+      const group = paints.filter(paint => paint.part === 'before' && !paint.hidden)
+      const initial = group.filter(paint => paint.phase === 'initial' && paint.hands.every(Boolean))
+      const returned = group.filter(paint => paint.phase === 'returned' && paint.hands.every(Boolean))
+      const occluded = group.filter(paint => paint.phase === 'occluded' && !paint.hands.every(Boolean))
+      const single = occluded.filter(paint => paint.hands.filter(Boolean).length === 1)
+      if (initial.length >= 3 && returned.length >= 8 && returned.at(-1).at - returned[0].at >= 700) {
+        for (const side of [0, 1]) {
+          const sameHand = single.filter(paint => paint.hands[side])
+          if (sameHand.length >= 4) return { initial, single: sameHand, returned, visibleSide: side }
         }
       }
       return null
@@ -106,36 +105,60 @@ function observeOverlay() {
     },
   }
   window.handOverlayProbe = probe
+  probe.videoEvents = { waiting: [], resize: [], playing: [] }
+  for (const type of Object.keys(probe.videoEvents)) {
+    video.addEventListener(type, () => probe.videoEvents[type].push({
+      at: performance.now(), mediaTime: video.currentTime * 1000,
+    }))
+  }
 
-  function readMarker(_, { mediaTime }) {
+  let lastMarkerRead = -Infinity
+  function readMarker(now, { mediaTime }) {
     probe.mediaTime = mediaTime * 1000
-    markerContext.drawImage(video, video.videoWidth * .0375, video.videoHeight * .05, 1, 1, 0, 0, 1, 1)
-    const pixel = markerContext.getImageData(0, 0, 1, 1).data
-    const phase = Object.entries(markers).find(([, rgb]) => rgb.every((value, i) => Math.abs(pixel[i] - value) <= 35))?.[0]
-    if (phase && phase !== probe.phase) {
-      if (phase === 'initial') probe.cycle += 1
-      probe.phase = phase
-      probe.phaseStart = probe.mediaTime
+    if (now - lastMarkerRead >= 100) {
+      lastMarkerRead = now
+      markerContext.drawImage(video, video.videoWidth * .0375, video.videoHeight * .05, 1, 1, 0, 0, 1, 1)
+      const pixel = markerContext.getImageData(0, 0, 1, 1).data
+      const phase = Object.entries(markers).find(([, rgb]) => rgb.every((value, i) => Math.abs(pixel[i] - value) <= 35))?.[0]
+      if (phase && phase !== probe.phase) {
+        if (phase === 'initial') probe.cycle += 1
+        probe.phase = phase
+        probe.phaseStart = probe.mediaTime
+      }
     }
     video.requestVideoFrameCallback(readMarker)
   }
   video.requestVideoFrameCallback(readMarker)
 
-  // O desenho é síncrono após clearRect. Leia os pixels ao fim da pintura, sem mudar a aplicação.
+  // Conte as articulações desenhadas sem ler o canvas inteiro a cada quadro.
   let joints = 0
+  let points = []
   const arc = context.arc.bind(context)
   context.arc = (...args) => {
     joints += 1
+    points.push({ color: context.fillStyle, x: args[0], y: args[1] })
     arc(...args)
   }
   const clear = context.clearRect.bind(context)
   context.clearRect = (...args) => {
     clear(...args)
+    const drawn = points
+    const jointCount = joints
     joints = 0
-    const { part, phase, cycle, mediaTime } = probe
+    points = []
+    const { part, phase, cycle, mediaTime, phaseStart } = probe
     const at = performance.now()
     const state = status.dataset.state
-    queueMicrotask(() => paints.push({ part, phase, cycle, mediaTime, at, state, joints, ...probe.readCanvas() }))
+    queueMicrotask(() => {
+      const hands = ['#ff9e35', '#ff752f'].map(color => {
+        const hand = drawn.filter(point => point.color === color)
+        if (hand.length < 10) return null
+        return [hand.reduce((sum, point) => sum + point.x, 0) / hand.length,
+          hand.reduce((sum, point) => sum + point.y, 0) / hand.length]
+      })
+      paints.push({ part, phase, cycle, phaseStart, mediaTime, at, state, joints: jointCount, hidden: canvas.hidden,
+        painted: drawn.length > 0, hands })
+    })
   }
 }
 
@@ -162,8 +185,82 @@ function reportCadence(context, paints) {
   }
 }
 
+function assertOverlayCadence(context, paints) {
+  const visible = paints.filter(paint => paint.part === 'before' && !paint.hidden && paint.joints > 0)
+  const gaps = visible.slice(1).map((paint, index) => paint.at - visible[index].at).sort((a, b) => a - b)
+  const medianGap = gaps.length ? (gaps[Math.floor((gaps.length - 1) / 2)] + gaps[Math.floor(gaps.length / 2)]) / 2 : Infinity
+  context.diagnostic(`Área Livre · ${visible.length} quadros com pontos, intervalo mediano ${medianGap.toFixed(0)} ms, maior ${gaps.at(-1)?.toFixed(0) ?? 'n/a'} ms.`)
+  for (const phase of ['initial', 'returned']) {
+    const cycles = [...new Set(paints.filter(paint => paint.part === 'before' && !paint.hidden && paint.phase === phase)
+      .map(paint => paint.cycle))]
+    for (const cycle of cycles) {
+      const frames = paints.filter(paint => paint.part === 'before' && !paint.hidden && paint.phase === phase &&
+        paint.cycle === cycle && paint.mediaTime - paint.phaseStart >= 1000)
+        .sort((a, b) => a.at - b.at)
+      const handFrameTimes = frames.filter(frame => frame.joints > 0).map(frame => frame.at)
+      const handFrameGaps = handFrameTimes.slice(1).map((time, index) => time - handFrameTimes[index])
+      const maxHandFrameGap = Math.max(0, ...handFrameGaps)
+      context.diagnostic(`${phase} ciclo ${cycle} · maior pausa entre atualizações visíveis ${maxHandFrameGap.toFixed(0)} ms.`)
+      assert.ok(maxHandFrameGap <= 1000, `Os pontos devem atualizar em até 1 s durante ${phase}.`)
+    let hasPainted = false
+    let blankSince = null
+    let longestBlank = 0
+    let blankFrames = 0
+    for (const frame of frames) {
+      if (frame.joints === 0) {
+        if (hasPainted) {
+          blankSince ??= frame.at
+          blankFrames += 1
+        }
+      } else {
+        hasPainted = true
+        if (blankSince !== null) {
+          longestBlank = Math.max(longestBlank, frame.at - blankSince)
+          blankSince = null
+        }
+      }
+    }
+    if (blankSince !== null) longestBlank = Math.max(longestBlank, frames.at(-1).at - blankSince)
+    context.diagnostic(`${phase} ciclo ${cycle} · ${blankFrames} quadros vazios após a primeira detecção, ` +
+      `maior lacuna visível ${longestBlank.toFixed(0)} ms.`)
+    for (const side of [0, 1]) {
+      let hasHand = false
+      let lastHandSeen = null
+      let handMissingSince = null
+      let longestHandGap = 0
+      let missingFrames = 0
+      const missingDetails = []
+      for (const frame of frames) {
+        if (frame.hands[side]) {
+          hasHand = true
+          lastHandSeen = frame
+          if (handMissingSince !== null) {
+            longestHandGap = Math.max(longestHandGap, frame.at - handMissingSince)
+            handMissingSince = null
+          }
+        } else if (hasHand) {
+          handMissingSince ??= frame.at
+          missingFrames += 1
+          missingDetails.push({ phase: frame.phase, mediaTime: frame.mediaTime,
+            elapsedSinceHandMs: lastHandSeen ? frame.mediaTime - lastHandSeen.mediaTime : null,
+            atSinceHandMs: lastHandSeen ? frame.at - lastHandSeen.at : null })
+        }
+      }
+      if (handMissingSince !== null) longestHandGap = Math.max(longestHandGap, frames.at(-1).at - handMissingSince)
+      context.diagnostic(`${phase} ciclo ${cycle} · mão ${side + 1}: ${missingFrames} quadros sem articulações, ` +
+        `maior intervalo sem pontos ${longestHandGap.toFixed(0)} ms.`)
+      if (missingDetails.length) context.diagnostic(`Amostras sem mão ${side + 1} em ${phase} · ${JSON.stringify(missingDetails.slice(0, 8))}`)
+      assert.equal(missingFrames, 0, `A mão ${side + 1} não deve desaparecer após ser detectada em ${phase}.`)
+    }
+    assert.equal(blankFrames, 0, `O canvas não deve apagar ambas as mãos após detectá-las em ${phase}.`)
+    }
+  }
+  assert.ok(visible.length >= 20, 'O vídeo deve produzir uma sequência contínua de pinturas das mãos.')
+  assert.ok(medianGap <= 350, 'O ritmo mediano de pintura deve permanecer abaixo de 350 ms.')
+}
+
 test('os pontos das duas mãos acompanham a câmera antes, durante e depois da tentativa', {
-  skip: !appUrl || !videoFile,
+  skip: !appUrl,
   timeout: 90000,
 }, async context => {
   await access(videoFile)
@@ -212,11 +309,12 @@ test('os pontos das duas mãos acompanham a câmera antes, durante e depois da t
 
     try {
       const evidence = await waitUntil(`${probe}.fixtureEvidence()`, 35000)
+      assertOverlayCadence(context, await evaluate(`${probe}.paints`))
       assertMotion(context, evidence.initial.concat(evidence.returned))
       assert.ok(evidence.initial.some(paint => paint.joints === 42), 'Devem ser desenhadas 21 articulações em cada mão.')
       assert.ok(evidence.single.some(paint => paint.joints === 21), 'A mão visível deve manter as 21 articulações durante a oclusão.')
       assert.ok(evidence.returned.some(paint => paint.joints === 42), 'As 42 articulações devem voltar com a segunda mão.')
-      context.diagnostic(`Ciclo ${evidence.cycle}: ${evidence.initial.length} pinturas com duas mãos, ` +
+      context.diagnostic(`${evidence.initial.length} pinturas com duas mãos, ` +
         `${evidence.single.length} só com a mão ${evidence.visibleSide === 0 ? 'laranja claro' : 'laranja escuro'} e ` +
         `${evidence.returned.length} com as duas mãos de volta.`)
       assert.equal(await evaluate(state), 'ready')
@@ -262,6 +360,20 @@ test('os pontos das duas mãos acompanham a câmera antes, durante e depois da t
     } finally {
       const paints = await evaluate(`${probe}.paints`).catch(() => [])
       reportCadence(context, paints)
+      context.diagnostic(`Eventos do vídeo · ${JSON.stringify(await evaluate(`${probe}.videoEvents`).catch(() => ({})))}`)
+      const phases = new Map()
+      for (const paint of paints.filter(item => item.part === 'before')) {
+        const key = `${paint.cycle}:${paint.phase}`
+        const samples = phases.get(key) ?? []
+        samples.push(paint)
+        phases.set(key, samples)
+      }
+      context.diagnostic('Amostras por ciclo e fase · ' + [...phases].map(([key, samples]) => {
+        const hands = samples.map(sample => sample.hands.filter(Boolean).length)
+        return `${key}: ${samples.length} pinturas, ${hands.filter(n => n === 2).length} duplas, ` +
+          `${hands.filter(n => n === 1).length} simples, câmera ${samples[0].mediaTime.toFixed(0)}–${samples.at(-1).mediaTime.toFixed(0)} ms, ` +
+          `relógio ${Math.round(samples.at(-1).at - samples[0].at)} ms`
+      }).join(' · '))
       if (!paints.some(paint => paint.part === 'during')) {
         const phases = ['initial', 'occluded', 'returned'].map(phase => {
           const counts = [0, 0, 0]

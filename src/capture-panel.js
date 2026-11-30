@@ -369,7 +369,7 @@ export function mountCapture(main, { openEngine, interpret, onResult, onReady, o
           void reading?.reader?.read(frame)
         },
         onError: showPreviewError,
-        onStall: clearTracking,
+        onStall: () => clearTracking({ preserveOverlay: true }),
       })
       preview?.setVisible(needed)
       if (!points.checked || !needed) overlay.clear()
@@ -416,13 +416,13 @@ export function mountCapture(main, { openEngine, interpret, onResult, onReady, o
     syncPreview()
     void prepareLetters()
   })
-  function clearTracking() {
+  function clearTracking({ preserveOverlay = false } = {}) {
     preview?.discard()
-    overlay.clear()
+    if (!preserveOverlay) overlay.clear()
     reading?.reader?.clear()
   }
-  video.addEventListener('waiting', clearTracking)
-  video.addEventListener('resize', clearTracking)
+  video.addEventListener('waiting', () => clearTracking({ preserveOverlay: true }))
+  video.addEventListener('resize', () => clearTracking({ preserveOverlay: true }))
 
   async function complete(analyze, frames, current, timing, initialLoadMs) {
     if (current !== ticket || disposed) return
