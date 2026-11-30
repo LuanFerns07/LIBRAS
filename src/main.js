@@ -10,12 +10,12 @@ import { mountTranslator } from './views/translator.js'
 
 const root = document.querySelector('#app')
 const main = mountShell(root)
-const setup = mountSetup(root, { getTheme, setTheme })
+const loadPlayer = () => import('./avatar/player.js').then(runtime => runtime.createPlayer)
+const setup = mountSetup(root, { getTheme, setTheme, loadPlayer })
 root.querySelectorAll('[data-open-setup]').forEach(button => button.addEventListener('click', () => setup.open()))
 const profile = mountProfile(root)
 root.querySelectorAll('[data-open-profile]').forEach(button => button.addEventListener('click', () => profile.open()))
 const freeDraft = { text: '' }
-const loadPlayer = () => import('./avatar/player.js').then(runtime => runtime.createPlayer)
 const openEngine = mode => import('./recognition/engine.js')
   .then(runtime => mode === 'letter' ? runtime.openAlphabetEngine() : runtime.openEngine())
 

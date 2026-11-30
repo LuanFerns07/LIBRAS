@@ -81,7 +81,7 @@ function face(parent, palette, style) {
   line(parent, lip, [[-0.068, 1.933, 0.253], [0, 1.916, 0.274], [0.069, 1.936, 0.253]], style.fullLips ? 0.012 : 0.009);
   if (style.fullLips) ellipse(parent, lip, [0, 1.905, 0.262], [0.050, 0.016, 0.018]);
   if (style.hair === 'curly') curlyHair(parent, hair);
-  else shortHair(parent, hair);
+  else if (style.hair === 'short') shortHair(parent, hair);
 }
 
 function shortHair(parent, hair) {
@@ -119,14 +119,17 @@ function curlyHair(parent, hair) {
 }
 
 const characters = {
-  homem: {
+  personagem2: {
     colors: { skin: 0xc47e56, nail: 0xcf936d, lip: 0x84442f, freckles: 0xa26346, hair: 0x2a1f1a, brow: 0x33241e, iris: 0x795243 },
     style: { hair: 'short', freckles: true },
   },
-  // Mulher brasileira parda, de cabelo cacheado.
-  mulher: {
+  personagem1: {
     colors: { skin: 0x9c603f, nail: 0xb47a5a, lip: 0x76392a, freckles: 0x86502f, hair: 0x1f1510, brow: 0x1f1510, iris: 0x4a2c1c },
     style: { hair: 'curly', lashes: true, earrings: true, fullLips: true },
+  },
+  personagem3: {
+    colors: { skin: 0xb87955, nail: 0xc98d6c, lip: 0x84442f, freckles: 0x986044, hair: 0x2a1f1a, brow: 0x33241e, iris: 0x795243 },
+    style: {},
   },
 };
 
@@ -232,10 +235,10 @@ function arm(parent, side, palette) {
   };
 }
 
-export function createRig(character = 'homem') {
+export function createRig(character = 'personagem1') {
   const model = new Group();
   const matte = (color) => new MeshStandardMaterial({ color, roughness: 0.80 });
-  const { colors, style } = characters[character] ?? characters.homem;
+  const { colors, style } = characters[character] ?? characters.personagem1;
   const palette = {
     fabric: matte(0x2b2830), rib: matte(0x1c1a20), skin: matte(colors.skin), nail: matte(colors.nail),
     lip: matte(colors.lip), freckles: matte(colors.freckles), hair: matte(colors.hair), brow: matte(colors.brow),

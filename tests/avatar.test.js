@@ -210,7 +210,7 @@ test('uma fila vazia volta à posição de repouso', () => {
 });
 
 test('as duas personagens cabem no enquadramento e deixam o rosto livre', () => {
-  assert.deepEqual(avatarCharacters, ['homem', 'mulher']);
+  assert.deepEqual(avatarCharacters, ['personagem2', 'personagem1', 'personagem3']);
   const { centerY, halfHeight, halfWidth } = AVATAR_FRAME;
   const box = new Box3();
   for (const character of avatarCharacters) {

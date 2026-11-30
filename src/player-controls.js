@@ -1,12 +1,17 @@
 const characterKey = 'librasia-personagem'
-const characters = ['mulher', 'homem']
+const characters = ['personagem1', 'personagem2', 'personagem3']
+const legacyCharacters = { mulher: 'personagem1', homem: 'personagem2' }
 
 function readCharacter() {
   try {
     const saved = localStorage.getItem(characterKey)
-    if (characters.includes(saved)) return saved
+    const migrated = legacyCharacters[saved] ?? saved
+    if (characters.includes(migrated)) {
+      if (migrated !== saved) localStorage.setItem(characterKey, migrated)
+      return migrated
+    }
   } catch {}
-  return 'mulher'
+  return 'personagem1'
 }
 
 export function playerMarkup(title = 'Avatar 3D', { picker = '', extra = '', hideSteps = false } = {}) {

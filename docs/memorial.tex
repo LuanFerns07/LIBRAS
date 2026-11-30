@@ -1,8 +1,13 @@
 \documentclass[12pt,a4paper]{article}
+
 \usepackage[margin=3cm]{geometry}
 \usepackage{fontspec}
 \usepackage[brazil]{babel}
 \usepackage{setspace}
+\usepackage{ragged2e}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{caption}
 \usepackage[hidelinks]{hyperref}
 
 \newif\ifsubmissionfont
@@ -12,89 +17,218 @@
 }{
   \IfFontExistsTF{Tinos}{\setmainfont{Tinos}}{}
 }
-\onehalfspacing
 
-\newcommand{\projecttitle}{LibrasIA — Inteligência Artificial para a Democratização do Ensino da Língua Brasileira de Sinais}
-\hypersetup{pdftitle={\projecttitle},pdfsubject={Memorial descritivo}}
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\justifying
+\setlist[itemize]{leftmargin=1.25cm,topsep=2pt,itemsep=2pt}
+\setlist[enumerate]{leftmargin=1.25cm,topsep=2pt,itemsep=2pt}
+\captionsetup{font=small,labelfont=bf,justification=centering,singlelinecheck=false}
+
+\newcommand{\projecttitle}{LibrasIA: inteligência artificial para a democratização do ensino da Língua Brasileira de Sinais}
+\hypersetup{
+  pdftitle={\projecttitle},
+  pdfsubject={Memorial técnico descritivo — Categoria III, Soluções Tecnológicas},
+  pdfauthor={Wellington Sales; Luan Fernandes},
+  pdfkeywords={Libras, educação, socialização, acessibilidade, inteligência artificial}
+}
 
 \begin{document}
 
 \begin{titlepage}
   \centering
-  Universidade Federal do Ceará\par
-  \vfill
-  \textbf{\projecttitle}\par
+  \textbf{UNIVERSIDADE FEDERAL DO CEARÁ}\\
   \medskip
-  Memorial técnico descritivo\par
-  Categoria III — Soluções Tecnológicas\par
-  Eixo III — IA e Inovação Pedagógica\par
-  Área 5 — Linguagens, Artes e Multidisciplinar\par
-  \medskip
-  \textit{Minuta para revisão da equipe}\par
+  \textit{Minuta para revisão dos autores.}
   \ifsubmissionfont\else
-    \textit{Prévia com fonte substituta. A versão de inscrição requer Times New Roman.}\par
+    \textit{Esta prévia usa Tinos no lugar de Times New Roman; gere o PDF final com a fonte exigida no edital.}
   \fi
   \vfill
-  Fortaleza\par
+  {\Large\bfseries \projecttitle\par}
+  \vspace{1.5cm}
+  {\large Memorial técnico descritivo\par}
+  \vspace{0.5cm}
+  Categoria III — Soluções Tecnológicas\\
+  Eixo III — IA e Inovação Pedagógica\\
+  Área 5 — Linguagens, Artes e Multidisciplinar
+  \vspace{1.5cm}
+
+  \textbf{Autores}\\
+  Wellington Sales\\
+  Luan Fernandes
+
+  \vfill
+  Fortaleza\\
   2026
 \end{titlepage}
 
+\tableofcontents
+\listoffigures
+\clearpage
+
 \section*{Resumo}
 
-O LibrasIA propõe a prática guiada de Língua Brasileira de Sinais em computadores com webcam. Um avatar tridimensional demonstra o alfabeto manual e sinais selecionados. O reconhecimento parte de pontos corporais calculados localmente e se restringe a tentativas isoladas dentro do vocabulário do modelo. No modo livre, as decisões aceitas alimentam uma transcrição editável que pode ser lida em português brasileiro. O protocolo analisa classificação em pessoas fora do treinamento, rejeição de entradas desconhecidas, latência e adequação das dicas. O memorial deve incorporar os resultados auditados da versão apresentada e as limitações observadas em sua execução.
+O LibrasIA é uma plataforma educacional gratuita e sem fins lucrativos para apoiar o primeiro contato com a Língua Brasileira de Sinais (Libras). Em navegador, reúne um avatar tridimensional que demonstra o alfabeto manual e sinais de um vocabulário delimitado, cinco aulas curtas organizadas em uma primeira conversa, exercícios com câmera e uma área de prática do alfabeto. Modelos de visão computacional analisam pontos das mãos e do corpo no próprio dispositivo e podem oferecer retorno sobre tentativas que estejam dentro da cobertura documentada. A proposta busca ampliar oportunidades de estudo, facilitar a prática autônoma e criar um ponto de partida para conversas e atividades coletivas sobre comunicação acessível. O produto não substitui cursos com docentes fluentes, intérpretes nem a convivência com comunidades surdas. O protótipo está disponível na web e adapta sua navegação a telas pequenas. Testes técnicos percorreram o avatar, as aulas, a câmera e modelos avaliados em gravações reservadas. Esses testes ainda não demonstram aprendizagem, domínio comunicativo ou impacto na socialização. Revisão linguística por pessoas surdas fluentes, estudo piloto com participantes e avaliação pedagógica independente são etapas necessárias.
+
+\noindent\textbf{Palavras-chave:} Libras; democratização do ensino; socialização; acessibilidade; inteligência artificial.
 
 \section{Introdução}
 
-O exercício de uma língua visual-espacial envolve observar as mãos, o corpo e o movimento e repetir os sinais em contexto. A proposta emprega um avatar para demonstrar execuções e oferece prática com a própria webcam, em ritmo controlado pelo estudante. O projeto se relaciona ao Eixo III, IA e Inovação Pedagógica, pela aplicação de visão computacional e feedback em exercícios de formação inicial. O público inicial inclui estudantes universitários em contato com Libras.
+A Língua Brasileira de Sinais é uma língua de modalidade visual-motora, com estrutura gramatical própria, constituída nas comunidades de pessoas surdas. A Lei nº 10.436/2002 reconhece a Libras como meio legal de comunicação e expressão e orienta seu apoio e sua difusão. O Decreto nº 5.626/2005 trata da formação para o ensino e para o uso da língua e prevê ações para sua difusão na comunidade escolar, incluindo entre professores, estudantes, equipes e familiares (BRASIL, 2002; BRASIL, 2005). Esse marco torna relevante criar condições para que mais pessoas tenham contato com Libras e possam participar de interações comunicacionais mais acessíveis.
+
+O acesso a materiais digitais pode ajudar a diminuir barreiras de horário, deslocamento e disponibilidade de prática. Porém, disponibilizar uma aplicação não equivale, por si só, a democratizar o ensino. A conectividade, a qualidade dos dispositivos, a acessibilidade da interface, a diversidade linguística e cultural, a validação do conteúdo e a mediação pedagógica influenciam quem consegue aprender e em quais condições. O LibrasIA é uma contribuição técnica inicial para esse objetivo; seu alcance social e seus efeitos de aprendizagem ainda precisam ser avaliados com as pessoas a quem a proposta se dirige.
+
+Este memorial apresenta a motivação educacional, a experiência proposta, a arquitetura, as evidências técnicas, os limites conhecidos e as etapas de validação do LibrasIA. A iniciativa concorre na Categoria III — Soluções Tecnológicas, no Eixo III — IA e Inovação Pedagógica, e na Área 5 — Linguagens, Artes e Multidisciplinar, conforme o edital do Prêmio Inteligência Artificial e Formação Universitária da Cátedra Luíza de Teodoro (UFC, 2026).
 
 \section{Desenvolvimento}
 
+\subsection{Problema educacional e contribuição social}
+
+O ensino inicial de Libras pode ajudar pessoas ouvintes a se comunicarem com pessoas surdas em situações cotidianas, a reconhecerem a língua como língua e a compreenderem que acessibilidade comunicacional depende de responsabilidades individuais e coletivas. Esse primeiro contato também pode apoiar a participação em ambientes acadêmicos, serviços e espaços comunitários. A proposta do LibrasIA é oferecer uma oportunidade de observação e ensaio: a pessoa vê uma demonstração, pratica em seu ritmo e recebe indicações técnicas quando o reconhecimento dispõe de evidência suficiente.
+
+A dimensão de socialização orienta tanto o conteúdo quanto o formato das atividades. A trilha inicial encena uma conversa entre colegas: cumprimentar, apresentar o próprio nome, soletrá-lo, pedir que alguém repita e agradecer. Em vez de tratar cada sinal apenas como item de vocabulário, as aulas situam expressões de cortesia em turnos de interação. A sequência pode servir de ponto de partida para ensaios em duplas, rodas de apresentação e atividades de acolhimento em turmas universitárias.
+
+Essa proposta não presume que uma simulação entre um estudante e um avatar produza socialização efetiva. A socialização depende de encontro, escuta e participação de pessoas. Por isso, as próximas etapas devem envolver pessoas surdas e fluentes em Libras como revisoras e colaboradoras, além de testar a trilha em atividades coletivas. A plataforma deve apoiar essas interações, sem colocar sobre estudantes surdos a obrigação de ensinar seus colegas nem transferir ao software a responsabilidade institucional por acessibilidade.
+
+Estudos anteriores ajudam a delimitar esse papel. Garrutti e Moreira (2022) observaram interações cotidianas em uma turma de educação infantil bilíngue e relacionaram as trocas em Libras à participação e ao compartilhamento de práticas comuns. Lodi (2006), em oficinas bilíngues de leitura com adultos surdos, analisou como diálogos em Libras participavam da construção de posições e relações sociais. São estudos em contextos distintos do público universitário ouvinte pretendido pelo LibrasIA; portanto, fundamentam a importância de criar oportunidades de interação, mas não demonstram que uma plataforma ou esta trilha produza os mesmos efeitos. A avaliação do projeto precisa testar a proposta em seu próprio contexto.
+
+\subsection{Trabalhos anteriores e posicionamento do projeto}
+
+Os materiais da Enap e do IFSC oferecem sequências introdutórias que articulam alfabeto manual, datilologia, apresentação e diálogos (VALE, 2019; IFSC, s.d.). O LibrasIA retoma esse encadeamento em uma situação curta de primeiro encontro e adapta as atividades para demonstração repetível no navegador. Essa adaptação é um roteiro inicial de produto, não uma substituição dos cursos completos nem uma validação curricular por essas instituições.
+
+Na área de reconhecimento automático, Rezende (2021) descreveu a criação do MINDS-Libras, com dados de 20 sinais registrados por 12 participantes, e comparou arquiteturas de redes convolucionais. Esse trabalho mostra a viabilidade técnica de estudar sinais da Libras por dados visuais e também destaca a necessidade de ampliar bases e diversidade de sinalizantes. O LibrasIA reutiliza, com atribuição, uma seleção licenciada do MINDS-Libras; seu recorte, pré-processamento, catálogo e protocolo são próprios. As métricas dos dois projetos não são diretamente comparáveis, pois diferem a cobertura, a partição e as condições de avaliação.
+
+A descrição linguística também orienta a cautela do catálogo. Diniz (2020) documenta variação na realização manual da letra E durante a datilologia e observa a influência das letras vizinhas. Machado (2016) registra variação e empréstimos na Libras e descreve uma variante histórica associada a Fortaleza. Esses trabalhos reforçam que uma animação isolada não deve ser apresentada como forma universal. No protótipo, as variantes identificadas são atribuídas às respectivas fontes e a revisão por pessoas fluentes permanece necessária antes de tratar as animações como material didático validado.
+
+\subsection{Democratização do acesso e público}
+
+O projeto procura reduzir a barreira de entrada por meio de acesso gratuito em navegador, execução em computadores e celulares compatíveis, exercícios que podem ser repetidos no ritmo do estudante e uso opcional da câmera. O avatar permite observar sinais mesmo quando a pessoa não quer ou não pode ativar a câmera. A trilha pode ser percorrida sem câmera; a captura é solicitada apenas em atividades específicas. O aplicativo processa a imagem e os pontos corporais no dispositivo, conforme a arquitetura atual, e não envia o vídeo da webcam para um serviço de inferência remoto.
+
+A aplicação também prioriza uma navegação utilizável em telas estreitas, com áreas de toque maiores e organização compacta dos exercícios. Essas decisões ampliam possibilidades de uso em aparelhos comuns, mas não garantem compatibilidade com todos os modelos, recursos assistivos ou condições de conexão. O acesso inicial requer navegador compatível e internet para carregar o site e seus recursos. A equipe deve continuar medindo desempenho em aparelhos reais, em conexões limitadas e com tecnologias assistivas.
+
+Democratizar o ensino de Libras não significa oferecer um tradutor universal nem certificar proficiência. A aplicação explicita a cobertura do catálogo e restringe o reconhecimento a sinais para os quais há modelo e evidência registrados. A tradução demonstrativa do português também se limita às frases e combinações cadastradas. A pessoa usuária pode editar o texto resultante. Essas delimitações evitam sugerir que o sistema compreende Libras contínua ou que uma classificação isolada representa uma tradução contextual.
+
 \subsection{Experiência de aprendizagem}
 
-A lição propõe observar, praticar com ajuda e tentar com menos ajuda. Uma atividade de compreensão complementa a prática sem solicitar acesso à câmera. O estudante pode pausar, repetir e reduzir a velocidade do avatar. O alfabeto e a soletração utilizam o mesmo player. A tradução a partir do português é restrita ao catálogo de palavras, frases e modelos de frase, com comunicação explícita da cobertura.
+O conteúdo inicial organiza uma progressão curta, com cinco aulas:
 
-\subsection{Arquitetura proposta}
+\begin{enumerate}
+  \item soletrar o próprio nome;
+  \item dar bom dia e se apresentar;
+  \item pedir que alguém repita, usando uma forma de cortesia;
+  \item agradecer após receber ajuda;
+  \item juntar as expressões em uma primeira conversa.
+\end{enumerate}
 
-A aplicação é executada no navegador. O avatar 3D utiliza Three.js. O fluxo de reconhecimento recebe imagens da câmera, extrai pontos das mãos e do corpo pelo MediaPipe Holistic e forma uma janela temporal normalizada. Uma rede pequena de convolução unidimensional é treinada em PyTorch e exportada para ONNX, com inferência no navegador pelo ONNX Runtime Web. A etapa de decisão combina a qualidade da captura e a confiança do classificador. O exercício usa um parâmetro observável para orientar uma correção quando há evidência suficiente. As imagens são processadas no dispositivo e o progresso da lição é registrado localmente.
+Cada aula combina demonstração no avatar, uma atividade de compreensão ou escolha e uma oportunidade de ensaio. A pessoa pode repetir a execução demonstrada, controlar a velocidade e tentar novamente. No celular, demonstração, atividade e ensaio aparecem em abas internas para preservar o espaço da tela. O progresso da trilha pode ser retomado no navegador. O conteúdo foi organizado como um primeiro encontro e usa como referência pedagógica materiais introdutórios da Enap e do IFSC, que apresentam alfabeto manual, datilologia, apresentação e diálogos iniciais (VALE, 2019; IFSC, s.d.). A revisão de configurações de mão, trajetórias, expressões não manuais, variantes e composição dos turnos por pessoas fluentes em Libras continua pendente.
 
-\subsection{Dados e avaliação}
+A visão geral da progressão e uma atividade com demonstração são registradas nas Figuras~\ref{fig:trilha} e~\ref{fig:aula-avatar}.
 
-A seleção dos sinais precisa considerar dados licenciados, a cobertura entre pessoas e uma demonstração fiel no avatar. O MINDS-Libras RGB v1 é a fonte do classificador inicial. A partição por pessoa sinalizante preserva todos os registros e derivações de uma pessoa no mesmo grupo. A validação escolhe os parâmetros de decisão e o teste reservado mede precisão, revocação e F1 por sinal, F1 macro, cobertura das decisões e falsas aceitações de amostras fora do catálogo. As métricas devem indicar as contagens e o denominador. A avaliação mede também a latência mediana e o percentil 95 no PC, com o avatar ativo.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\linewidth,trim=0 39mm 0 0,clip]{figuras/librasia-aulas.png}
+  \caption{Trilha “Primeiro encontro” com as cinco aulas e o progresso local. Captura própria do site público no Chromium, em 30 nov. 2026; versão do repositório 7c9bdb2.}
+  \label{fig:trilha}
+\end{figure}
 
-A orientação pedagógica precisa de uma verificação própria com amostras intencionalmente corrigíveis, execuções esperadas e variações de mão dominante, iluminação e enquadramento. O critério de acerto da dica deve ser uma avaliação humana. O teste do classificador é insuficiente para medir aprendizagem.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\linewidth,trim=0 29mm 0 0,clip]{figuras/librasia-aula-avatar.png}
+  \caption{Aula de soletração com o avatar 3D, atividade de compreensão e controles de reprodução. Captura própria do site público no Chromium, em 30 nov. 2026; versão do repositório 7c9bdb2.}
+  \label{fig:aula-avatar}
+\end{figure}
 
-\subsection{Evidências da versão}
+Fora das aulas, o modo Alfabeto permite selecionar as 27 formas manuais, incluindo a cedilha dinâmica, e observar sua demonstração no avatar. A soletração de nomes compõe as atividades de apresentação. A Área Livre conserva o uso do alfabeto e oferece câmera e transcrição editável; não se apresenta como um curso de conversação contínua. Materiais e dicionários externos são organizados em “Saiba mais”, preservando sua autoria e direcionando a pessoa à fonte original.
 
-O levantamento de ambiente em 26 de novembro de 2026 identificou Debian 13.8, Chromium 156.0.8078.79, webcam ACER HD User Facing, GPU NVIDIA GeForce RTX 4060 Laptop com 8.188 MiB e voz local Portuguese (Brazil) no módulo eSpeak NG do Speech Dispatcher. A inspeção confirmou a disponibilidade dos componentes no sistema operacional.
+As Figuras~\ref{fig:tradutor}, \ref{fig:area-livre} e~\ref{fig:saiba-mais} documentam as outras telas principais.
 
-A instalação limpa da prévia no commit 78fa4b9 concluiu a compilação, 31 testes unitários e a verificação do painel do projeto. Quatro verificações de ponta a ponta passaram no mesmo PC. O Chromium abriu a webcam física em 640 por 480 na sonda de captura, e a aplicação liberou a trilha de vídeo ao sair da área livre. A voz local em português brasileiro concluiu a síntese de texto editado segundo o evento do navegador. A audição por um revisor permanece pendente. Os testes também percorreram as cinco telas, os controles do avatar, o foco por teclado, a soletração de nomes e a recomposição da interface a 390 pixels CSS.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\linewidth,trim=0 13mm 0 0,clip]{figuras/librasia-tradutor-avatar.png}
+  \caption{Tradutor com uma frase do catálogo e o avatar demonstrando a sequência, sem vídeo externo. Captura própria do site público no Chromium, em 30 nov. 2026; versão do repositório 7c9bdb2.}
+  \label{fig:tradutor}
+\end{figure}
 
-O classificador v1 foi treinado na RTX 4060 sob um protocolo de 174 clipes adquiridos do MINDS-Libras RGB v1. As partições por pessoa sinalizante têm 102 clipes de treino, 30 de validação e 42 de teste. A época escolhida foi a 56, com limiar 0,495. A soma SHA-256 do ONNX começa com 52bfe58f63fa1add e consta integralmente no manifesto e no roteiro. No teste reservado, o classificador aceitou 22 das 24 tentativas de glosas do catálogo. Houve 15 rejeições no total e 5 de 18 entradas fora do catálogo foram aceitas incorretamente. O F1 macro foi 0,612. Os F1 de Cinco, Espelho e Amarelo foram 0,500, 0,737 e 0,600, respectivamente. Esses resultados deixaram pendentes as metas de reconhecimento e rejeição.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\linewidth]{figuras/librasia-area-livre-alfabeto.png}
+  \caption{Área Livre com câmera desligada, alfabeto manual, demonstração no avatar e transcrição editável. Captura própria do site público no Chromium, em 30 nov. 2026; versão do repositório 7c9bdb2.}
+  \label{fig:area-livre}
+\end{figure}
 
-No Chromium com o ONNX instalado, a prática guiada aceitou cinco repetições de Cinco de um mesmo clipe reservado, com mediana de 1,4 ms e percentil 95 de 13,0 ms entre a conclusão e o retorno. A área livre acrescentou uma palavra por tentativa aceita e o sintetizador local concluiu a leitura após uma edição do texto. Em um teste com dois clipes separados por pausa, o sistema trocou Cinco por Espelho em duas tentativas. A mesma confusão ocorreu com o clipe de Cinco isolado. Um segundo par exploratório, com outra realização de Cinco, gerou a sequência “cinco espelhos” nas duas tentativas. Os replays documentam o caminho da inferência no navegador. A validação com pessoas ao vivo, a correção intencional de um parâmetro e a revisão de Libras permanecem pendentes.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\linewidth]{figuras/librasia-saiba-mais.png}
+  \caption{Página “Saiba mais”, que reúne dicionários, materiais sobre cultura surda e referências externas com autoria indicada. Captura própria do site público no Chromium, em 30 nov. 2026; versão do repositório 7c9bdb2.}
+  \label{fig:saiba-mais}
+\end{figure}
 
-O catálogo expandido incluiu Aluno em um novo treinamento com 207 clipes. Na partição reservada de 51 clipes, o modelo acertou 27 de 33 tentativas das quatro glosas, das quais 9 de 9 eram Aluno e 3 de 9 eram Cinco. Foram aceitas incorretamente 2 de 18 entradas fora do vocabulário. O F1 macro dos sinais foi 0,814. A verificação no navegador reconheceu Aluno em três reproduções de uma mesma gravação. As três reproduções verificam o funcionamento do caminho da câmera até a transcrição.
+\subsection{Tecnologia e funcionamento}
 
-Em desenvolvimento, uma arquitetura que representa a mão em relação ao pulso acertou 13 de 18 clipes de Cinco nas rodadas por pessoa, ante 3 de 18 da arquitetura original sob o mesmo protocolo. As falsas aceitações passaram de 5 para 8 em 42 clipes fora do catálogo. A comparação usou somente a partição original de treino. A adoção da arquitetura requer avaliação em tentativas novas, com atenção à rejeição e à passagem da gravação para a webcam.
+O LibrasIA é uma aplicação web desenvolvida com JavaScript e Vite. O avatar tridimensional é renderizado com Three.js e articula mãos, dedos, pulsos e parte superior do corpo para demonstrar letras, palavras e sequências catalogadas. As animações são implementadas no projeto e têm referências consultáveis. Elas são representações didáticas preliminares, não gravações de pessoas sinalizantes. Sua fidelidade linguística e visual depende de revisão por pessoas qualificadas.
 
-\subsection{Uso de inteligência artificial generativa na elaboração}
+Quando uma atividade solicita a câmera, componentes MediaPipe extraem pontos das mãos e do corpo no navegador (GOOGLE AI EDGE, s.d.). Uma rede temporal de convolução classifica uma janela de pontos, e um modelo ONNX permite executar a inferência com ONNX Runtime Web (ONNX RUNTIME, s.d.). Uma regra de decisão considera confiança e suficiência do rastreamento antes de aceitar uma palavra. Se o sistema não encontrar evidência adequada, a tentativa fica inconclusiva e o texto existente é preservado. A webcam permanece opcional e é liberada ao sair da atividade.
 
-O Codex, da OpenAI, auxiliou a organização do roteiro de testes, a elaboração desta minuta, a implementação do protótipo e a preparação de verificações técnicas. Os números e achados apresentados devem ser rastreáveis a execuções registradas. A equipe deve rever o documento, registrar as próprias contribuições intelectuais com evidências e assumir a responsabilidade pela versão submetida. A equipe forneceu a proposta, o roteiro inicial do produto e os critérios de aceite versionados no repositório.
+O fluxo permite praticar com sinais isolados cobertos pelo modelo, mas não reconhece toda a língua. Expressões faciais, marcadores não manuais, variação regional, transições entre sinais e contexto podem ser essenciais para a produção e compreensão em Libras e não estão cobertos de forma suficiente pelo classificador atual. A arquitetura não deve ser confundida com tradução automática da língua.
+
+\subsection{Avaliação técnica e evidências}
+
+As verificações de interface foram realizadas no Chromium em Linux. Os testes automatizados percorrem as cinco aulas, verificam respostas, nova tentativa e recuperação de progresso, e conferem o comportamento em largura móvel. Também foram exercitados as 27 formas do alfabeto no avatar, a soletração de nomes e o acesso a materiais de referência. Em roteiros técnicos, a câmera física do computador foi aberta e liberada, e uma voz local em português brasileiro concluiu leituras de texto editável. O êxito desses cenários demonstra funcionamento técnico nas condições verificadas; não mede compreensão do conteúdo nem proficiência do estudante.
+
+Na avaliação reservada documentada para o modelo combinado, treinado com uma seleção do MINDS-Libras (ALMEIDA et al., 2019; REZENDE, 2021), o sistema acertou 32 de 33 clipes positivos de quatro sinais suportados e aceitou indevidamente 1 de 18 entradas negativas. Uma tentativa de Banco foi classificada como Espelho e uma tentativa de Cinco ficou inconclusiva. O conjunto reservado é pequeno e inclui três pessoas; além disso, outros ensaios de desenvolvimento registraram variações de desempenho entre sinais e fontes de vídeo. Esse resultado não representa precisão esperada para qualquer estudante, câmera, região ou situação de uso. A avaliação em webcam com participantes independentes e a análise de falsos aceites em situações naturais continuam necessárias.
+
+O protótipo foi publicado em \href{https://librasia.vercel.app/}{librasia.vercel.app}. A publicação web e a execução de testes de navegador verificam a disponibilidade e a integração dos recursos no ambiente descrito. Não constituem avaliação de impacto, certificação de acessibilidade ou evidência de eficácia pedagógica.
+
+\subsection{Plano de avaliação pedagógica e social}
+
+Uma avaliação futura deve separar perguntas que os testes atuais não respondem: se as animações são compreensíveis e linguisticamente adequadas; se os exercícios favorecem retenção e transferência; se a prática aumenta a disposição para iniciar uma interação; se o feedback ajuda a corrigir uma execução; e se a plataforma é acessível a pessoas com diferentes experiências linguísticas e condições de uso.
+
+O piloto proposto terá desenho participativo. Antes das sessões, a equipe deve obter autorização institucional e consentimento informado, explicar o funcionamento e os limites do reconhecimento e definir procedimentos para proteger os dados. A participação de pessoas surdas, docentes de Libras e intérpretes deve ocorrer na revisão do conteúdo e na interpretação dos resultados. A equipe não deve coletar imagens identificáveis da câmera sem consentimento específico; por padrão, os exercícios precisam continuar sem armazenar vídeos pessoais.
+
+Uma sequência de sessões pode incluir um breve diagnóstico, as cinco aulas, atividades em pares e uma tarefa de comunicação simulada ou real escolhida pelo grupo. Questionários e observação podem registrar: compreensão das expressões; capacidade de recuperar e usar o vocabulário estudado; frequência e tipo de tentativas; clareza das demonstrações; dificuldades de navegação; confiança para iniciar uma interação; e colaboração entre colegas. Entrevistas curtas com participantes e revisores surdos podem identificar aspectos de naturalidade, variação e adequação cultural que métricas de classificação não capturam. O plano e os instrumentos devem ser revistos antes de recrutamento. Nenhum resultado desse piloto é reivindicado neste memorial.
+
+\subsection{Uso de inteligência artificial generativa e autoria}
+
+Ferramentas generativas de IA, incluindo Codex, da OpenAI, auxiliaram a organização desta minuta, a implementação do protótipo e a preparação de verificações técnicas. A proposta pedagógica, as decisões de escopo e de produto, a produção e integração do código, a seleção e interpretação das evidências e a revisão final precisam ser realizadas e confirmadas pelos autores. O conteúdo desta minuta não substitui essa revisão humana. A equipe é responsável por conferir a exatidão das afirmações, os direitos e atribuições das fontes, as declarações exigidas nos anexos e as contribuições intelectuais efetivamente realizadas por cada integrante, conforme os itens 7.1 a 7.3 do edital.
 
 \section{Conclusão}
 
-A execução no navegador torna possível propor atividades que processam vídeo no dispositivo e usam hardware convencional. A versão da demonstração deve declarar o vocabulário e as condições que seus testes cobriram. A expansão experimental incluiu Aluno e obteve três reconhecimentos corretos da mesma gravação reservada no navegador. O teste do modelo expandido ainda apresenta revocação de Cinco e falsa aceitação fora das metas. A validação regional do vocabulário, a qualidade de tradução de sinalização contínua, a avaliação pedagógica com estudantes e a publicação móvel precisam de avaliação própria.
+O LibrasIA combina demonstrações em avatar, uma trilha introdutória contextualizada e recursos de visão computacional para oferecer uma forma gratuita de iniciar a prática de Libras em dispositivos com navegador. A organização das aulas em torno de uma conversa cotidiana torna explícito o objetivo social da aprendizagem: ampliar repertório para cumprimentar, apresentar-se, pedir repetição e agradecer. O reconhecimento de tentativas e o avatar criam um espaço de ensaio que pode apoiar atividades individuais e coletivas.
+
+A democratização pretendida é um objetivo de projeto, não um resultado já demonstrado. O acesso técnico, a disponibilidade pública e os testes com gravações não provam que diferentes grupos conseguem usar o recurso em igualdade de condições ou que aprendem a língua por meio dele. Tampouco o protótipo substitui formação com docentes de Libras, interação com comunidades surdas, intérpretes ou políticas institucionais de acessibilidade.
+
+O próximo avanço deve priorizar revisão linguística e cultural com participação de pessoas surdas fluentes, estudo piloto consentido, avaliação de acessibilidade em aparelhos reais e ampliação gradual do vocabulário com validação por sinal. Essa sequência permitirá decidir, com evidências, quais componentes ajudam a aprendizagem e quais precisam ser redesenhados. A equipe deve também confirmar a unidade acadêmica, revisar a identificação e a contribuição de cada autor e verificar a conformidade do PDF final com as regras do edital antes de qualquer submissão.
 
 \section*{Referências}
 
-UNIVERSIDADE FEDERAL DO CEARÁ. \textbf{Edital nº 1/2026. Prêmio Inteligência Artificial e Formação Universitária}. Fortaleza, 2026. Disponível no \href{https://catedraldt.virtual.ufc.br/wp-content/uploads/2026/11/edital-premio-catedra-ia-2026.pdf}{portal da Cátedra Luíza de Teodoro}. Acesso em 26 nov. 2026.
+ALMEIDA, Sílvia G. M. et al. \textit{MINDS-Libras Dataset}. Versão 1. Zenodo, 2019. DOI: 10.5281/zenodo.2667329. Disponível em: \href{https://doi.org/10.5281/zenodo.2667329}{Zenodo}. Acesso em: 30 nov. 2026.
 
-UNIVERSIDADE FEDERAL DO CEARÁ. \textbf{Aditivo nº 1 ao Edital nº 1/2026}. Fortaleza, 2026. Disponível no \href{https://ufcinforma.ufc.br/storage/ufc-media/docs/doc-261105-aditivo-premio-catedra-luiza-teodoro.pdf}{portal UFC Informa}. Acesso em 26 nov. 2026.
+BRASIL. Lei nº 10.436, de 24 de abril de 2002. Dispõe sobre a Língua Brasileira de Sinais — Libras. Brasília, DF, 2002. Disponível em: \href{https://www.planalto.gov.br/ccivil_03/leis/2002/l10436.htm}{Portal da Legislação}. Acesso em: 30 nov. 2026.
 
-UNIVERSIDADE FEDERAL DE MINAS GERAIS. \textbf{MINDS-Libras}. Registro disponível no \href{https://repositorio.ufmg.br/items/b4a21355-8b2d-445f-a610-d95f07e28b2a}{Repositório Institucional da UFMG}. Acesso em 26 nov. 2026.
+BRASIL. Decreto nº 5.626, de 22 de dezembro de 2005. Regulamenta a Lei nº 10.436, de 24 de abril de 2002. Brasília, DF, 2005. Disponível em: \href{https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2005/decreto/d5626.htm}{Portal da Legislação}. Acesso em: 30 nov. 2026.
 
-GOOGLE AI EDGE. \textbf{MediaPipe Holistic Landmarker}. Exemplo de integração disponível no \href{https://github.com/google-ai-edge/mediapipe-samples-web/blob/main/src/workers/holistic-landmarker.worker.ts}{repositório de exemplos para web}. Acesso em 26 nov. 2026.
+DINIZ, Heloise Gripp. Descrição da variação fonético-fonológica na letra manual “E” em Libras. \textit{Revista Linguística}, Rio de Janeiro, v. 16, n. 3, p. 452--459, 2020. DOI: 10.31513/linguistica.2020.v16n3a37488. Disponível em: \href{https://www.revistas.ufrj.br/index.php/rl/article/view/37488}{Revista Linguística}. Acesso em: 30 nov. 2026.
 
-ONNX RUNTIME. \textbf{ONNX Runtime Web}. Documentação disponível no \href{https://onnxruntime.ai/docs/tutorials/web/}{portal do projeto}. Acesso em 26 nov. 2026.
+GARRUTTI, Érica Aparecida; MOREIRA, Tarsila Nunes de Andrade. A criança surda na educação infantil bilíngue: a importância do social para a construção da linguagem. \textit{Educação e Pesquisa}, São Paulo, v. 48, e234024, 2022. DOI: 10.1590/S1678-4634202248234024. Disponível em: \href{https://www.scielo.br/j/ep/a/NrFXs9QXZZCwy67Xtf6YhZk/?lang=pt}{SciELO}. Acesso em: 30 nov. 2026.
+
+GOOGLE AI EDGE. \textit{MediaPipe Holistic Landmarker}. s.d. Disponível em: \href{https://developers.google.com/edge/mediapipe/solutions/vision/holistic_landmarker}{documentação oficial}. Acesso em: 30 nov. 2026.
+
+INSTITUTO FEDERAL DE SANTA CATARINA (IFSC). \textit{Livro Estudo 1: Língua Brasileira de Sinais}. Florianópolis: IFSC, s.d. Disponível em: \href{https://moodle4.ifsc.edu.br/mod/book/tool/print/index.php?id=274178}{Livro Estudo 1}. Acesso em: 30 nov. 2026.
+
+LODI, Ana Claudia Balieiro. A leitura em segunda língua: práticas de linguagem constitutivas da(s) subjetividade(s) de um grupo de surdos adultos. \textit{Cadernos CEDES}, Campinas, v. 26, n. 69, p. 185--204, 2006. DOI: 10.1590/S0101-32622006000200005. Disponível em: \href{https://www.scielo.br/scielo.php?pid=S0101-32622006000200005&script=sci_arttext}{SciELO}. Acesso em: 30 nov. 2026.
+
+MACHADO, Rodrigo Nogueira. \textit{Empréstimos linguísticos na Libras: primeira turma do curso de Letras Libras da UFSC}. 2016. Dissertação (Mestrado em Linguística) — Universidade Federal de Santa Catarina, Florianópolis, 2016. Disponível em: \href{https://repositorio.ufsc.br/bitstream/123456789/173253/1/343702.pdf}{Repositório Institucional da UFSC}. Acesso em: 30 nov. 2026.
+
+ONNX RUNTIME. \textit{ONNX Runtime Web}. s.d. Disponível em: \href{https://onnxruntime.ai/docs/tutorials/web/}{documentação oficial}. Acesso em: 30 nov. 2026.
+
+REZENDE, Tamires Martins. \textit{Reconhecimento automático de sinais da Libras: desenvolvimento da base de dados MINDS-Libras e modelos de redes convolucionais}. 2021. Tese (Doutorado em Engenharia Elétrica) — Universidade Federal de Minas Gerais, Belo Horizonte, 2021. Disponível em: \href{https://repositorio.ufmg.br/server/api/core/bitstreams/4307a8e9-f22e-4374-a900-0f42d88974a8/content}{Repositório Institucional da UFMG}. Acesso em: 30 nov. 2026.
+
+UNIVERSIDADE FEDERAL DO CEARÁ. CÁTEDRA LUÍZA DE TEODORO. \textit{Aditivo nº 1 ao Edital nº 1/2026}. Fortaleza, 2026. Disponível em: \href{https://ufcinforma.ufc.br/storage/ufc-media/docs/doc-261105-aditivo-premio-catedra-luiza-teodoro.pdf}{aditivo}. Acesso em: 30 nov. 2026.
+
+UNIVERSIDADE FEDERAL DO CEARÁ. CÁTEDRA LUÍZA DE TEODORO. \textit{Edital nº 1/2026: Prêmio Inteligência Artificial e Formação Universitária}. Fortaleza, 2026. Disponível em: \href{https://catedraldt.virtual.ufc.br/wp-content/uploads/2026/11/edital-premio-catedra-ia-2026.pdf}{edital}. Acesso em: 30 nov. 2026.
+
+VALE, Luciana Marques. \textit{Curso Básico de Língua Brasileira de Sinais}. Brasília: Escola Nacional de Administração Pública, 2019, unidade 1. Disponível em: \href{https://repositorio.enap.gov.br/items/367214fd-f325-49e6-8f9b-af29fa258be3}{repositório da Enap}. Acesso em: 30 nov. 2026.
 
 \end{document}
