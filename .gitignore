@@ -21,3 +21,5 @@ public/models/
 *.task
 *.mp4
 *.webm
+.vercel
+.env*
