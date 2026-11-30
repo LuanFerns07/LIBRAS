@@ -1,6 +1,6 @@
 import {
-  AmbientLight, CircleGeometry, DirectionalLight, HemisphereLight,
-  Mesh, MeshBasicMaterial, OrthographicCamera, Scene, WebGLRenderer,
+  AmbientLight, DirectionalLight, HemisphereLight,
+  OrthographicCamera, Scene, WebGLRenderer,
 } from 'three';
 import { neutralPose } from './clips.js';
 import { createPlayback } from './playback.js';
@@ -34,11 +34,7 @@ export function createPlayer(container, { onStep, onState, character } = {}) {
   rim.position.set(2, 3, -3);
   scene.add(rim);
 
-  const circleGeometry = new CircleGeometry(1.12, 64);
-  const circleMaterial = new MeshBasicMaterial({ color: 0xff4f2e, transparent: true, opacity: 0.16 });
-  const circle = new Mesh(circleGeometry, circleMaterial);
-  circle.position.set(0, 1.30, -1.30);
-  scene.add(circle);
+  // O fundo do avatar (bloco coral com grão) é desenhado pelo CSS de .avatar-stage.
 
   function draw() {
     renderer.render(scene, camera);
@@ -82,8 +78,6 @@ export function createPlayer(container, { onStep, onState, character } = {}) {
       playback.dispose();
       observer.disconnect();
       rig.dispose();
-      circleGeometry.dispose();
-      circleMaterial.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       renderer.domElement.remove();

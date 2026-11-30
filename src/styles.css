@@ -1133,3 +1133,24 @@ h2 { font-size: 1.22rem; }
 /* Praticar continua sem rolagem: título menor dentro da grade da lição */
 .practice-grid h1 { font-size: clamp(2.4rem, 3.6vw, 3.3rem); }
 .stat-row dt { letter-spacing: .05em; font-size: .7rem; }
+
+/* ===== Texturas (proposta C3) =====
+   Grão de impressão riso no palco do avatar, com bloco coral atrás do personagem;
+   página com malha de pontos que lembra os pontos da mão que o reconhecimento enxerga. */
+:root { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+:root[data-theme="dark"] { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.avatar-stage canvas, .character-preview canvas { position: relative; z-index: 1; }
+.avatar-stage, .character-preview {
+  background:
+    var(--grain) 0 0 / 180px 180px,
+    linear-gradient(var(--signal), var(--signal)) 50% 100% / 44% 76% no-repeat,
+    var(--fog);
+}
+.character-preview { background-size: 180px 180px, 30% 76%, auto; }
+body {
+  background:
+    radial-gradient(color-mix(in srgb, var(--signal) 55%, transparent) 1.3px, transparent 1.8px) 14px 14px / 56px 56px,
+    radial-gradient(color-mix(in srgb, var(--ink) 20%, transparent) 1px, transparent 1.4px) 0 0 / 14px 14px,
+    var(--bg);
+}
+.app-shell, .app-content { background: transparent; }
