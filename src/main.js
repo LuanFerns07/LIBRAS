@@ -1,3 +1,5 @@
+import '@fontsource-variable/archivo/wdth.css'
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css'
 import './styles.css'
 import { mountReferences } from './references.js'
 import { getTheme, mountShell, navigate, setTheme } from './shell.js'

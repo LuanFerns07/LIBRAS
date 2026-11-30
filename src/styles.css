@@ -1,23 +1,6 @@
-@font-face {
-  font-family: "Instrument Sans";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url("/fonts/instrument-sans-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Instrument Sans";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url("/fonts/instrument-sans-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
 /* Identidade LibrasIA · Traço. Tema claro (padrão) */
 :root {
-  font-family: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  font-family: var(--body);
   color: var(--ink);
   background: var(--bg);
   font-synthesis: none;
@@ -49,11 +32,15 @@
   --on-signal: #121014;   /* texto sobre o coral das formas */
   --stage-muted: #b9b3c1; /* texto secundário sobre o palco escuro */
   --scrim: rgb(18 16 20 / .58);
-  --display: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
-  /* Cantos: quanto maior a superfície, mais suave; o que se toca é redondo */
-  --r-sm: 6px;
-  --r-md: 12px;
-  --r-lg: 20px;
+  /* Tipografia: Archivo (Omnibus-Type, OFL) estreita e pesada nos títulos, como legenda de vídeo;
+     Atkinson Hyperlegible Next (Braille Institute, OFL) no texto, feita para baixa visão */
+  --display: "Archivo Variable", "Arial Narrow", sans-serif;
+  --body: "Atkinson Hyperlegible Next Variable", "Segoe UI", system-ui, sans-serif;
+  /* Cantos secos: recorte de legenda, não bolha. Círculo só no que se toca sobre o vídeo */
+  --r-sm: 2px;
+  --r-md: 3px;
+  --r-lg: 4px;
+  --r-pill: 2px;
   --radius: var(--r-lg);
   --width: 84rem;
   --sidebar: 13.75rem;
@@ -157,7 +144,7 @@ main, .site-footer > div { width: min(100% - 3rem, var(--width)); margin-inline:
   font-weight: 600;
   font-size: .95rem;
 }
-.theme-switch { position: relative; flex: none; width: 3.25rem; height: 1.9rem; border-radius: 99rem; background: var(--line); transition: background .25s; }
+.theme-switch { position: relative; flex: none; width: 3.25rem; height: 1.9rem; border-radius: var(--r-pill); background: var(--line); transition: background .25s; }
 .theme-knob {
   position: absolute;
   top: .2rem;
@@ -415,13 +402,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .practice-heading { display: flex; gap: 1rem; justify-content: space-between; align-items: start; flex-wrap: wrap; }
 .practice-heading p:last-child { margin-bottom: 0; }
 .page-heading .eyebrow { color: var(--accent-dark); font-size: .87rem; font-weight: 750; margin-bottom: .52rem; }
-.progress-badge { color: var(--accent-dark); background: var(--lavender); border-radius: 99rem; padding: .55rem .85rem; font-size: .86rem; font-weight: 700; }
+.progress-badge { color: var(--accent-dark); background: var(--lavender); border-radius: var(--r-pill); padding: .55rem .85rem; font-size: .86rem; font-weight: 700; }
 .lesson-progress { display: grid; gap: .45rem; }
 .lesson-progress progress { width: 100%; height: .5rem; accent-color: var(--accent); }
-.trail-progress progress { appearance: none; height: .55rem; border: 0; border-radius: 99rem; background: var(--line); overflow: hidden; }
-.trail-progress progress::-webkit-progress-bar { background: var(--line); border-radius: 99rem; }
-.trail-progress progress::-webkit-progress-value { background: var(--signal); border-radius: 99rem; }
-.trail-progress progress::-moz-progress-bar { background: var(--signal); border-radius: 99rem; }
+.trail-progress progress { appearance: none; height: .55rem; border: 0; border-radius: var(--r-pill); background: var(--line); overflow: hidden; }
+.trail-progress progress::-webkit-progress-bar { background: var(--line); border-radius: var(--r-pill); }
+.trail-progress progress::-webkit-progress-value { background: var(--signal); border-radius: var(--r-pill); }
+.trail-progress progress::-moz-progress-bar { background: var(--signal); border-radius: var(--r-pill); }
 .trail-layout { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(14rem, 1fr); grid-template-areas: "lessons progress"; gap: 1.25rem; align-items: start; max-width: 64rem; }
 .trail-list { grid-area: lessons; }
 .trail-progress { grid-area: progress; }
@@ -437,7 +424,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
   top: 50%;
   height: calc(100% + .35rem);
   width: 3px;
-  border-radius: 99rem;
+  border-radius: var(--r-pill);
   background: var(--line);
 }
 .trail-list > li:has(.is-done):not(:last-child)::after { background: var(--signal); }
@@ -507,7 +494,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
   background: var(--bg);
   color: var(--ink);
 }
-.trail-dialogue li { display: grid; gap: .15rem; padding: .6rem .85rem; border-left: 3px solid var(--signal); background: var(--tint); }
+.trail-dialogue li { display: grid; gap: .15rem; padding: .6rem .85rem; border-top: 1px solid var(--line); }
 .trail-finish { margin-top: 1rem; }
 @media (max-width: 43rem) {
   .trail-card { flex-wrap: wrap; }
@@ -567,7 +554,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
   align-items: center;
   gap: .4rem;
   padding: .3rem .7rem;
-  border-radius: 99rem;
+  border-radius: var(--r-pill);
   background: color-mix(in srgb, var(--stage) 78%, transparent);
   color: var(--stage-ink);
   font-size: .85rem;
@@ -797,7 +784,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .setup-row .setup-status { margin-top: .3rem; font-weight: 600; }
 .setup-status[data-state="granted"] { color: var(--ok); }
 .setup-status[data-state="denied"] { color: var(--accent); }
-.setup-row > .button { flex: none; border-radius: 99rem; }
+.setup-row > .button { flex: none; border-radius: var(--r-pill); }
 .setup-row > .button .button-icon { display: inline-grid; width: 1.1rem; height: 1.1rem; }
 .setup-row > .button svg { width: 100%; height: 100%; }
 .setup-character { padding: .9rem 0; border-top: 1px solid var(--line); }
@@ -815,19 +802,19 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .character-option:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .setup-switch { position: relative; flex: none; display: inline-flex; cursor: pointer; }
 .setup-switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.setup-switch span[aria-hidden] { width: 2.75rem; height: 1.6rem; border-radius: 99rem; background: var(--line); transition: background .2s; position: relative; }
+.setup-switch span[aria-hidden] { width: 2.75rem; height: 1.6rem; border-radius: var(--r-pill); background: var(--line); transition: background .2s; position: relative; }
 .setup-switch span[aria-hidden]::after { content: ""; position: absolute; top: .2rem; left: .2rem; width: 1.2rem; height: 1.2rem; border-radius: 50%; background: var(--surface); transition: transform .2s; }
 .setup-switch input:checked + span { background: var(--ink); }
 .setup-switch input:checked + span::after { transform: translateX(1.15rem); }
 .setup-switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-.segmented { flex: none; display: inline-flex; padding: .2rem; gap: .2rem; border-radius: 99rem; background: var(--fog); }
+.segmented { flex: none; display: inline-flex; padding: .2rem; gap: .2rem; border-radius: var(--r-pill); background: var(--fog); }
 .segmented label { position: relative; cursor: pointer; }
 .segmented input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.segmented span { display: block; padding: .4rem .9rem; border-radius: 99rem; font-size: .86rem; font-weight: 600; color: var(--muted); }
+.segmented span { display: block; padding: .4rem .9rem; border-radius: var(--r-pill); font-size: .86rem; font-weight: 600; color: var(--muted); }
 .segmented input:checked + span { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
 .segmented input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 .setup-actions { display: flex; justify-content: flex-end; padding-top: 1rem; border-top: 1px solid var(--line); }
-.setup-actions .button { border-radius: 99rem; padding-inline: 1.3rem; }
+.setup-actions .button { border-radius: var(--r-pill); padding-inline: 1.3rem; }
 @media (max-width: 30rem) { .setup-row { flex-wrap: wrap; } }
 
 /* Silhueta-guia: onde ficam o corpo e a mão que sinaliza */
@@ -841,7 +828,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 /* Barra estilo stories: um segmento por sinal da lição */
 .stage-stories { position: absolute; top: .6rem; left: .75rem; right: .75rem; display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; }
 .stage-stories[hidden] { display: none; }
-.stage-stories li { flex: 1; height: 3px; border-radius: 99rem; background: rgb(255 255 255 / .32); overflow: hidden; }
+.stage-stories li { flex: 1; height: 3px; border-radius: var(--r-pill); background: rgb(255 255 255 / .32); overflow: hidden; }
 .stage-stories li[data-state="done"] { background: #fff; }
 .stage-stories li[data-state="current"] { background: linear-gradient(90deg, var(--caption) var(--fill, 33%), rgb(255 255 255 / .32) var(--fill, 33%)); }
 .stage-hud:has(.stage-stories:not([hidden])) { padding-top: calc(clamp(.7rem, 2vw, 1.1rem) + .6rem); }
@@ -872,7 +859,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .goal-title { display: flex; justify-content: space-between; align-items: baseline; margin: 0; font-size: .8rem; color: var(--muted); }
 .goal-title strong { color: var(--ink); font-weight: 650; }
 .goal-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
-.goal-days li { height: 6px; border-radius: 99rem; background: var(--line); }
+.goal-days li { height: 6px; border-radius: var(--r-pill); background: var(--line); }
 .goal-days li.on { background: var(--ink); }
 .week-goal[data-reached="true"] .goal-days li { background: var(--ok); }
 .week-goal[data-reached="true"] .goal-title strong::before { content: "★ "; color: var(--ok); }
@@ -901,7 +888,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .profile-avatar { flex: none; display: grid; place-items: center; width: 5rem; height: 5rem; border-radius: 50%; overflow: hidden; background: var(--signal); color: #121014; font-family: var(--display); font-weight: 600; font-size: 2rem; }
 .profile-avatar img, .user-initial img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .profile-photo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-.profile-photo-actions .button { border-radius: 99rem; font-size: .88rem; }
+.profile-photo-actions .button { border-radius: var(--r-pill); font-size: .88rem; }
 .profile-upload { position: relative; cursor: pointer; }
 .profile-upload:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .profile-photo-actions .setup-status { flex-basis: 100%; margin: 0; font-size: .82rem; color: var(--accent); }
@@ -1085,3 +1072,64 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
   .letter-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .compact-picker button { font-size: .76rem; }
 }
+
+/* ===== Direção editorial (versão web) =====
+   Contra o visual genérico de IA: títulos estreitos e pesados como legenda de vídeo,
+   texto legível para baixa visão, cantos secos, réguas no lugar de cartões, uma cor de ação. */
+h1, .page-heading h1 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 78%;
+  font-size: clamp(2.8rem, 5.6vw, 4.6rem);
+  line-height: .92;
+  letter-spacing: -.012em;
+}
+h2, h3 { font-family: var(--display); font-weight: 700; font-stretch: 92%; letter-spacing: 0; }
+h2 { font-size: 1.22rem; }
+.eyebrow, .page-heading .eyebrow, .practice-heading .eyebrow, .stat-row dt, .week-title, .media-status {
+  font-family: var(--display);
+  font-stretch: 100%;
+  font-weight: 700;
+  font-size: .74rem;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.page-heading .eyebrow { color: var(--accent-dark); }
+.streak-number, .trail-big strong, .stat-row dd, .live-letter output, .trail-number, .user-name, .placeholder-title, .stage-caption {
+  font-family: var(--display);
+  font-stretch: 75%;
+  font-weight: 800;
+}
+.streak-number { font-size: 3.6rem; letter-spacing: 0; }
+.trail-big strong { font-size: 4rem; letter-spacing: 0; }
+.button, .nav-link, .letter-button, .trail-next, .tour-card .eyebrow { font-family: var(--display); font-stretch: 96%; letter-spacing: .005em; }
+
+/* Painéis: régua de tinta no topo em vez de cartão flutuante */
+.panel { border-radius: var(--r-lg); }
+.panel-header { border-bottom: 1px solid var(--line); }
+.panel-header h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: .04em; font-stretch: 85%; }
+.page-heading { padding-bottom: 1.4rem; border-bottom: 2px solid var(--ink); }
+.page-top { padding-bottom: 1.4rem; border-bottom: 2px solid var(--ink); }
+.page-top .page-heading { padding-bottom: 0; border-bottom: 0; }
+.practice-grid .page-heading, .trail-lesson .page-heading { padding-bottom: 0; border-bottom: 0; }
+
+/* Menu: item ativo como faixa de legenda invertida */
+.nav-link { border-radius: var(--r-sm); font-weight: 650; }
+.nav-link:hover { background: var(--fog); }
+.nav-link[aria-current="page"] { background: var(--ink); color: var(--bg); }
+.nav-link[aria-current="page"] svg { color: var(--signal); }
+
+/* Controles: retângulos secos; o círculo fica só nas ações sobre o vídeo e no avatar */
+.button, select, .letter-button, input[type="text"], textarea, .setup-name input, .trail-name input { border-radius: var(--r-sm); }
+.button.primary { letter-spacing: .01em; }
+.theme-switch, .theme-knob, .setup-switch span[aria-hidden], .setup-switch span[aria-hidden]::after { border-radius: var(--r-sm); }
+.trail-number, .stage-button span, .practice-grid .stage-button span, .streak-week i, .bar-day, .part-mark, .tour-trigger::before { border-radius: var(--r-sm); }
+.streak-week i { width: .8rem; height: .8rem; }
+.trail-card.panel { border-radius: var(--r-sm); }
+.tour-card, .setup-dialog, .camera-stage, .practice-stage .camera-stage, .practice-stage .live-letter, .practice-grid .panel, .practice-grid .lesson-instructions, .character-preview { border-radius: var(--r-lg); }
+.avatar-stage { border-radius: 0; }
+.panel h2, .panel-header h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: .04em; font-stretch: 85%; }
+.trail-progress h2 { margin: 0; }
+/* Praticar continua sem rolagem: título menor dentro da grade da lição */
+.practice-grid h1 { font-size: clamp(2.4rem, 3.6vw, 3.3rem); }
+.stat-row dt { letter-spacing: .05em; font-size: .7rem; }
