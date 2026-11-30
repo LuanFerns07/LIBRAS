@@ -2,6 +2,8 @@ import { mountPlayerControls, playerMarkup } from '../player-controls.js'
 import { courtesy, spellingPause } from '../catalog.js'
 import { translate } from '../translate.js'
 import { mountCompactPanels, panelPicker } from './compact-panels.js'
+import { mountGuidedTour } from '../guided-tour.js'
+import { recordUseDay, streakMarkup } from '../streak.js'
 
 const storageKey = 'librasia:primeiro-encontro:v1'
 const sessionCompletions = new Set()
@@ -108,7 +110,9 @@ function mountOverview(main, completed) {
       <p class="eyebrow">Trilha de aulas</p>
       <h1>Primeiro encontro</h1>
       <p>Aprenda a cumprimentar, se apresentar e conversar em Libras no primeiro dia de aula.</p>
+      <button class="button" type="button" data-start-tour>Como usar as aulas</button>
     </div>
+    ${streakMarkup(recordUseDay())}
     <div class="trail-layout">
       <aside class="panel content-panel trail-progress">
         <h2>Seu progresso</h2>
@@ -132,6 +136,10 @@ function mountOverview(main, completed) {
           </a></li>`).join('')}
       </ol>
     </div>`
+  return mountGuidedTour(main, [
+    { target: '.trail-progress', title: 'Acompanhe seu progresso', text: 'Veja quantas aulas concluiu e continue a trilha de onde parou.' },
+    { target: '.trail-list', title: 'Escolha uma aula', text: 'A trilha começa pela apresentação e avança para pedidos, agradecimentos e uma conversa completa.' },
+  ])
 }
 
 function avatarSequence(lesson, name) {
@@ -142,6 +150,7 @@ function avatarSequence(lesson, name) {
 export function mountLessons(main, loadPlayer, lessonId) {
   let storage
   try { storage = localStorage } catch {}
+  recordUseDay(storage)
   const completed = readCompleted(storage)
   const lesson = lessons.find(({ id }) => id === lessonId)
   if (!lesson) return mountOverview(main, completed)
@@ -160,6 +169,7 @@ export function mountLessons(main, loadPlayer, lessonId) {
       <p class="eyebrow">Aula ${index + 1} de ${lessons.length}</p>
       <h1>${lesson.title}</h1>
       <p>${lesson.summary}</p>
+      <button class="button" type="button" data-start-tour>Como usar esta aula</button>
     </div>
     ${panelPicker('Etapas da aula', [['demonstracao', 'Demonstração', 'lesson-demo'], ['atividade', 'Atividade', 'lesson-activity'], ['ensaio', 'Ensaio', 'lesson-rehearsal']])}
     <div class="split-layout trail-lesson">
@@ -221,6 +231,11 @@ export function mountLessons(main, loadPlayer, lessonId) {
   const player = mountPlayerControls(main, loadPlayer)
   player.setSequence(example)
   const tabs = mountCompactPanels(main, key => { if (tabs.compact && key !== 'demonstracao') player.pause() })
+  const disposeTour = mountGuidedTour(main, [
+    { target: '.compact-picker', title: 'Explore as etapas', text: 'A aula tem demonstração pelo avatar, atividade de compreensão e ensaio. Em telas menores, use estas abas para alternar.', activate: () => tabs.select('demonstracao') },
+    { target: '#lesson-demo', title: 'Observe o avatar', text: 'Acompanhe a sequência em Libras e use os controles do boneco para rever os sinais.', activate: () => tabs.select('demonstracao') },
+    { target: '#lesson-activity', title: 'Confira e ensaie', text: 'Responda às perguntas. Depois de acertar, a etapa Ensaio fica disponível para praticar com o avatar e concluir a aula.', activate: () => tabs.select('atividade') },
+  ])
   const turnButtons = main.querySelectorAll('[data-trail-turn]')
   for (const button of turnButtons) {
     button.addEventListener('click', () => {
@@ -302,6 +317,7 @@ export function mountLessons(main, loadPlayer, lessonId) {
   })
   return () => {
     tabs.dispose()
+    disposeTour()
     player.dispose()
   }
 }

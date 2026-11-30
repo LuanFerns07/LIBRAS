@@ -252,6 +252,17 @@ p { line-height: 1.55; }
   min-width: 0;
 }
 .content-panel { padding: 1.25rem; }
+.streak-card { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 0 1.25rem; }
+.streak-card p { margin: .35rem 0 0; color: var(--muted); }
+.streak-card .eyebrow { margin: 0 0 .25rem; color: var(--accent-dark); font-size: .82rem; font-weight: 750; }
+.streak-count { font-family: var(--display); font-size: 1.25rem; }
+.streak-flame { display: grid; place-items: center; width: 2.7rem; height: 2.7rem; border-radius: 50%; color: #121014; background: var(--signal); font-size: 1.35rem; }
+.tour-layer { position: fixed; inset: 0; z-index: 900; pointer-events: none; }
+.tour-card { position: fixed; z-index: 902; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); width: min(28rem, calc(100vw - 2rem)); padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); box-shadow: 0 1rem 3rem #0005; pointer-events: auto; }
+.tour-card h2 { margin: .3rem 0; font-size: 1.25rem; }
+.tour-card p:not(.eyebrow) { color: var(--muted); }
+.tour-card .toolbar { justify-content: flex-end; flex-wrap: wrap; }
+.guide-highlight { position: relative !important; z-index: 901 !important; outline: 3px solid var(--signal) !important; outline-offset: 4px; box-shadow: 0 0 0 9999px rgb(15 13 18 / .58) !important; border-radius: var(--radius); }
 .media-card { overflow: hidden; }
 .panel-header { display: flex; gap: .8rem; align-items: center; justify-content: space-between; padding: .85rem 1rem; }
 .panel-header h2 { margin: 0; }

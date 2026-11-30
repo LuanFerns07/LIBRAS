@@ -2,13 +2,17 @@ import { captureMarkup, mountCapture } from '../capture-panel.js'
 import { mountSpeech } from '../speech.js'
 import { alphabetMarkup, mountAlphabet } from './alphabet.js'
 import { mountCompactPanels, panelPicker } from './compact-panels.js'
+import { mountGuidedTour } from '../guided-tour.js'
+import { recordUseDay, streakMarkup } from '../streak.js'
 
 export function mountFree(main, { loadPlayer, openEngine, draft }) {
   main.innerHTML = `
     <div class="page-heading">
       <h1>Área livre</h1>
       <p>Consulte o alfabeto no avatar e sinalize uma letra por vez para a câmera.</p>
+      <button class="button" type="button" data-start-tour>Como usar a Área livre</button>
     </div>
+    ${streakMarkup(recordUseDay())}
     ${panelPicker('Área livre', [['camera', 'Câmera', 'free-camera'], ['alfabeto', 'Alfabeto', 'free-alphabet'], ['texto', 'Transcrição', 'free-text']])}
     <div class="media-layout free-layout">
       <div class="free-camera-panel" id="free-camera" data-compact-panel="camera">
@@ -74,6 +78,11 @@ export function mountFree(main, { loadPlayer, openEngine, draft }) {
     if (key !== 'alfabeto') alphabet.pause()
     if (key !== 'texto') voice.stop()
   })
+  const disposeTour = mountGuidedTour(main, [
+    { target: '.free-camera-panel', title: 'Pratique com a câmera', text: 'Posicione a mão diante da câmera e acompanhe a leitura das letras. A prévia ajuda a montar sua transcrição.' , activate: () => tabs.select('camera') },
+    { target: '#free-alphabet', title: 'Consulte o alfabeto', text: 'Escolha uma letra para ver o avatar executar a configuração correspondente em Libras.', activate: () => tabs.select('alfabeto') },
+    { target: '#free-text', title: 'Revise e ouça', text: 'Edite o texto, insira espaços e use Ouvir para escutar a transcrição.', activate: () => tabs.select('texto') },
+  ])
   main.querySelector('[data-edit-transcription]').addEventListener('click', () => tabs.select('texto', { focus: true }))
   renderPreview()
   transcription.addEventListener('input', () => {
@@ -101,6 +110,7 @@ export function mountFree(main, { loadPlayer, openEngine, draft }) {
   })
   return () => {
     tabs.dispose()
+    disposeTour()
     draft.text = transcription.value
     voice.stop()
     capture.dispose()

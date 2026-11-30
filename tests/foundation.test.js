@@ -6,7 +6,7 @@ import { credits, pages } from '../src/shell.js'
 
 test('a navegação tem endereços distintos e reúne o alfabeto na Área livre', () => {
   assert.deepEqual(pages.map(page => page.id), [
-    'praticar', 'tradutor', 'area-livre', 'saiba-mais',
+    'area-livre', 'praticar', 'tradutor', 'saiba-mais',
   ])
 })
 

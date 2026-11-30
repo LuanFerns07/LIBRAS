@@ -4,9 +4,9 @@ import { initialOf } from './profile.js'
 export const credits = 'O LibrasIA é uma iniciativa educacional sem fins lucrativos, desenvolvida por Luan Fernandes e Wellington Sales.'
 
 export const pages = [
+  { id: 'area-livre', label: 'Área livre', icon: 'free' },
   { id: 'praticar', label: 'Aulas', icon: 'practice' },
   { id: 'tradutor', label: 'Tradutor', icon: 'translate' },
-  { id: 'area-livre', label: 'Área livre', icon: 'free' },
   { id: 'saiba-mais', label: 'Saiba mais', icon: 'info' },
 ]
 
@@ -76,7 +76,7 @@ export function mountShell(root) {
     <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
     <div class="app-shell">
       <aside class="sidebar">
-        <a class="brand" href="#praticar" aria-label="LibrasIA · início">
+        <a class="brand" href="#area-livre" aria-label="LibrasIA · início">
           ${brandLogo}
         </a>
         <nav class="app-nav" aria-label="Navegação principal">
