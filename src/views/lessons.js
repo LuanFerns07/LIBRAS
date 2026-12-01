@@ -106,16 +106,19 @@ function lessonLink(lesson) {
 function mountOverview(main, completed) {
   const next = lessons.find(lesson => !completed.has(lesson.id))
   main.innerHTML = `
-    <div class="page-heading">
-      <p class="eyebrow">Trilha de aulas</p>
-      <h1>Primeiro encontro</h1>
-      <p>Aprenda a cumprimentar, se apresentar e conversar em Libras no primeiro dia de aula.</p>
-      <button class="button" type="button" data-start-tour>Como usar as aulas</button>
+    <div class="page-top">
+      <div class="page-heading">
+        <p class="eyebrow">Trilha de aulas</p>
+        <h1>Primeiro encontro</h1>
+        <p>Aprenda a cumprimentar, se apresentar e conversar em Libras no primeiro dia de aula.</p>
+        <button class="button tour-trigger" type="button" data-start-tour>Como usar as aulas</button>
+      </div>
+      ${streakMarkup(recordUseDay())}
     </div>
-    ${streakMarkup(recordUseDay())}
     <div class="trail-layout">
       <aside class="panel content-panel trail-progress">
         <h2>Seu progresso</h2>
+        <p class="trail-big" aria-hidden="true"><strong>${completed.size}</strong>/${lessons.length}</p>
         <div class="lesson-progress">
           <p id="trail-count">${completed.size} de ${lessons.length} aulas concluídas</p>
           <progress aria-labelledby="trail-count" max="${lessons.length}" value="${completed.size}"></progress>
@@ -126,13 +129,13 @@ function mountOverview(main, completed) {
       </aside>
       <ol class="trail-list" aria-label="Aulas da trilha">
         ${lessons.map((lesson, index) => `
-          <li><a class="panel trail-card" href="${lessonLink(lesson)}">
+          <li><a class="panel trail-card${lesson === next ? ' is-next' : ''}${completed.has(lesson.id) ? ' is-done' : ''}" href="${lessonLink(lesson)}">
             <span class="trail-number" aria-hidden="true">${index + 1}</span>
             <span class="trail-card-text">
               <strong>${lesson.title}</strong>
               <span>${lesson.summary}</span>
             </span>
-            ${completed.has(lesson.id) ? '<span class="trail-done">Concluída</span>' : '<span class="trail-chevron" aria-hidden="true">›</span>'}
+            ${completed.has(lesson.id) ? '<span class="trail-done">Concluída</span>' : lesson === next ? '<span class="trail-next">Próxima</span>' : '<span class="trail-chevron" aria-hidden="true">›</span>'}
           </a></li>`).join('')}
       </ol>
     </div>`
@@ -169,7 +172,7 @@ export function mountLessons(main, loadPlayer, lessonId) {
       <p class="eyebrow">Aula ${index + 1} de ${lessons.length}</p>
       <h1>${lesson.title}</h1>
       <p>${lesson.summary}</p>
-      <button class="button" type="button" data-start-tour>Como usar esta aula</button>
+      <button class="button tour-trigger" type="button" data-start-tour>Como usar esta aula</button>
     </div>
     ${panelPicker('Etapas da aula', [['demonstracao', 'Demonstração', 'lesson-demo'], ['atividade', 'Atividade', 'lesson-activity'], ['ensaio', 'Ensaio', 'lesson-rehearsal']])}
     <div class="split-layout trail-lesson">

@@ -30,5 +30,8 @@ export function recordUseDay(storage = browserStorage(), today = new Date()) {
 
 export function streakMarkup(streak) {
   const unit = streak.current === 1 ? 'dia seguido' : 'dias seguidos'
-  return `<aside class="panel content-panel streak-card" aria-label="Dias de uso"><div><p class="eyebrow">Seu ritmo</p><strong class="streak-count">${streak.current} ${unit}</strong><p>${streak.totalDays} ${streak.totalDays === 1 ? 'dia de uso' : 'dias de uso'} no total · recorde: ${streak.best}</p></div><span class="streak-flame" aria-hidden="true">✦</span></aside>`
+  // Semana em pontos, como nos apps de hábito: os últimos dias seguidos ficam preenchidos.
+  const filled = Math.min(streak.current, 7)
+  const week = Array.from({ length: 7 }, (_, index) => `<i${index >= 7 - filled ? ' data-on' : ''}></i>`).join('')
+  return `<aside class="streak-card" aria-label="Dias de uso"><strong class="streak-count"><span class="streak-number">${streak.current}</span> <span class="streak-unit">${unit}</span></strong><span class="streak-week" aria-hidden="true">${week}</span><p>${streak.totalDays} ${streak.totalDays === 1 ? 'dia de uso' : 'dias de uso'} no total · recorde: ${streak.best}</p></aside>`
 }
